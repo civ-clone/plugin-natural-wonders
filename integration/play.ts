@@ -312,8 +312,68 @@ let atStart: any = null;
 //  that a city has a wonder's square to work: which of its squares it works is its own choice. What was founded where.
 const settled: string[] = [];
 
+// What working a wonder's square does for a city beside it: the city's Luxuries and the happiness they buy
+//  (`LuxuryHappiness`), with the square worked and without, all else the same. For each city beside one of
+//  `NW_SETTLE_BY`'s wonders.
+const workingWonders = (): {
+  wonder: string;
+  city: string;
+  luxuries: number;
+  luxuryHappiness: number;
+}[] => {
+  const only = (process.env.NW_SETTLE_BY ?? '').split(',').filter(Boolean),
+    total = (yields: any[], name: string): number =>
+      yields
+        .filter(
+          (cityYield) => typeNameOf(cityYield.constructor as never) === name
+        )
+        .reduce((sum, cityYield) => sum + cityYield.value(), 0);
+
+  return wonderSquares()
+    .filter(({ wonder }) => only.includes(wonder))
+    .flatMap(({ wonder, x, y }) => {
+      const square = tileAt(x, y);
+
+      return (defaultGame.cities.entries() as any[])
+        .filter((city) => city.tiles().includes(square))
+        .map((city) => {
+          // The city's own worked squares, with and without the wonder's: asked of the city as its rules ask
+          //  (`tilesWorked`), with nothing in the game changed.
+          const tilesWorked = city.tilesWorked,
+            worked = tilesWorked.call(city).entries() as any[],
+            Tileset = tilesWorked.call(city).constructor,
+            yieldsWorking = (tiles: any[]): any[] => {
+              city.tilesWorked = () => Tileset.from(...tiles);
+
+              try {
+                return city.yields();
+              } finally {
+                delete city.tilesWorked;
+              }
+            },
+            without = yieldsWorking(worked.filter((tile) => tile !== square)),
+            withIt = yieldsWorking([
+              ...worked.filter((tile) => tile !== square),
+              square,
+            ]);
+
+          return {
+            wonder,
+            city: city.name(),
+            luxuries: total(withIt, 'Luxuries') - total(without, 'Luxuries'),
+            luxuryHappiness:
+              total(withIt, 'LuxuryHappiness') -
+              total(without, 'LuxuryHappiness'),
+          };
+        });
+    });
+};
+
 const settleBesideWonders = (): void => {
-  const wonders = wonderSquares(),
+  const only = (process.env.NW_SETTLE_BY ?? '').split(',').filter(Boolean),
+    wonders = wonderSquares().filter(
+      ({ wonder }) => only.length === 0 || only.includes(wonder)
+    ),
     taken = new Set<any>();
 
   defaultGame.players.entries().forEach((player: any, i: number) => {
@@ -655,6 +715,7 @@ new Game(
       workedTurns,
       inReachTurns,
       settled,
+      workingWonders: workingWonders(),
       faithRules: defaultGame.rules
         .entries()
         .filter((rule) => /^natural-wonders-religion:/.test(rule.id() ?? ''))

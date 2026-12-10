@@ -18,6 +18,7 @@
     ]
   },
   "peerDependencies": {
+    "@civ-clone/base-city-yield-luxuries": "^0.1.0",
     "@civ-clone/base-natural-wonder-mountfuji": "^0.1.0",
     "@civ-clone/base-natural-wonder-uluru": "^0.1.0",
     "@civ-clone/base-terrain-desert": "^0.1.0",

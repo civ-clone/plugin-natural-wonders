@@ -13,6 +13,7 @@
   "devDependencies": {
     "@civ-clone/base-city-yield-gold": "^0.1.0",
     "@civ-clone/base-city-yield-happiness": "^0.1.0",
+    "@civ-clone/base-city-yield-luxuries": "^0.1.0",
     "@civ-clone/base-civilization-barbarian": "^0.1.1",
     "@civ-clone/base-global-warming": "^0.1.0",
     "@civ-clone/base-natural-wonder-greatbarrierreef": "link:./packages/base-natural-wonder-greatbarrierreef",

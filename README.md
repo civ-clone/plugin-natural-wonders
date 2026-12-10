@@ -23,20 +23,22 @@ When you tick the add-on in New Game's Rules section, for any set, the world get
   - The barbarians discover nothing.
   - Who discovered each wonder, who was first, and who has had the happiness are all saved with the game.
 
-| Wonder             | Its square gives                     | Civilization V (Brave New World)        |
-| ------------------ | ------------------------------------ | --------------------------------------- |
-| Mount Fuji         | 2 Trade (+3 Faith with Religion)     | 2 gold, 3 culture, 3 faith              |
-| Great Barrier Reef | 2 Food, 1 Production, 3 Trade        | 2 food, 1 production, 1 gold, 2 science |
-| Old Faithful       | 2 Trade                              | 2 science, 3 happiness                  |
-| Uluru              | 2 Food (+6 Faith with Religion)      | 2 food, 6 faith                         |
-| Krakatoa           | 5 Trade                              | 5 science                               |
-| Mount Kilimanjaro  | 3 Food                               | 3 food, 2 culture, a unit promotion     |
-| Mount Sinai        | 8 Faith (with Religion only)         | 8 faith                                 |
-| Mount Kailash      | 6 Faith (with Religion only)         | 6 faith, 2 happiness                    |
-| Sri Pada           | 2 Food, 4 Faith (with Religion only) | 2 food, 4 faith, 2 happiness            |
+| Wonder             | Its square gives                            | Civilization V (Brave New World)        |
+| ------------------ | ------------------------------------------- | --------------------------------------- |
+| Mount Fuji         | 2 Trade (+3 Faith with Religion)            | 2 gold, 3 culture, 3 faith              |
+| Great Barrier Reef | 2 Food, 1 Production, 3 Trade               | 2 food, 1 production, 1 gold, 2 science |
+| Old Faithful       | 2 Trade                                     | 2 science, 3 happiness                  |
+| Uluru              | 2 Food (+6 Faith with Religion)             | 2 food, 6 faith                         |
+| Krakatoa           | 5 Trade                                     | 5 science                               |
+| Mount Kilimanjaro  | 3 Food                                      | 3 food, 2 culture, a unit promotion     |
+| Mount Sinai        | 8 Faith (with Religion only)                | 8 faith                                 |
+| Mount Kailash      | 6 Faith, 4 Luxuries (Religion only)         | 6 faith, 2 happiness                    |
+| Sri Pada           | 2 Food, 4 Faith, 4 Luxuries (Religion only) | 2 food, 4 faith, 2 happiness            |
 
-Gold and science become Trade. These rules have no culture or happiness, so those are left out. Faith, and the three
-holy mountains, come only when Religion (civ-clone/plugin-religion) is ticked too.
+Gold and science become Trade. These rules have no culture, and a square can't give happiness, so those are left out,
+except that Mount Kailash's and Sri Pada's 2 happiness become 4 Luxuries for the city working the square: 2 more happy
+citizens in Civilization and Civilization II, more with a Marketplace. Faith, and the three holy mountains, come only
+when Religion (civ-clone/plugin-religion) is ticked too.
 
 ## Packages
 

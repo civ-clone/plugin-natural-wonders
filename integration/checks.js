@@ -260,6 +260,29 @@ module.exports = (play, directory, packagesCheck) => {
     NW_SEED: '5',
   });
 
+  process.stdout.write('playing: cities working Mount Kailash or Sri Pada…\n');
+
+  // With Religion, in Civilization and Civilization II, a city founded beside Mount Kailash or Sri Pada: what working
+  //  its square adds. The first seed that places one of them and a city beside it.
+  const luxuryGames = ['civ1', 'civ2'].map((set) => {
+    for (let seed = 1; seed <= 8; seed++) {
+      const report = play('ticked', file(`luxuries-${set}-${seed}`), {
+        NW_SET: set,
+        NW_ADDONS: 'natural-wonders,religion',
+        NW_SETTLE: '1',
+        NW_SETTLE_BY: 'MountKailash,SriPada',
+        NW_TURNS: '3',
+        NW_SEED: String(seed),
+      });
+
+      if (report.workingWonders.length > 0) {
+        return [set, report];
+      }
+    }
+
+    return [set, null];
+  });
+
   let fullGame = null;
 
   if (full) {
@@ -278,6 +301,7 @@ module.exports = (play, directory, packagesCheck) => {
       settledGame,
       ...earths.map(([, report]) => report),
       ...otherSets.map(([, report]) => report),
+      ...luxuryGames.map(([, report]) => report).filter(Boolean),
     ],
     NOTHING = { classes: [], rules: 0 };
 
@@ -356,6 +380,16 @@ module.exports = (play, directory, packagesCheck) => {
       ],
       [true, true, true],
     ],
+    ...luxuryGames.map(([set, report]) => [
+      `on ${set}, a city working Mount Kailash or Sri Pada gets 4 more Luxuries, and 2 more happy citizens from them`,
+      report === null
+        ? 'no city beside either'
+        : report.workingWonders.filter(
+            ({ luxuries, luxuryHappiness }) =>
+              luxuries !== 4 || luxuryHappiness !== 2
+          ),
+      [],
+    ]),
     [
       'players discover wonders: a first finder’s cities are happier, and other discoveries bring gold',
       [
