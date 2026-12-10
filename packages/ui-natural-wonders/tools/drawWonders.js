@@ -13,7 +13,7 @@
 const path = require('path');
 const writeSprite = require('./writeSprite');
 
-const { frames } = require('./frames');
+const { frames, inside } = require('./frames');
 
 // The frame being drawn into.
 let frame = frames['civ1-pixelart'];
@@ -145,9 +145,31 @@ const ellipse = (grid, cx, cy, rx, ry, colour) =>
     colour
   );
 
+// Clears each pixel of `grid` outside the tile's shape, or, `inset`, any within a pixel of its edge too.
+const clip = (grid, inset = false) => {
+  for (let y = 0; y < frame.height; y++) {
+    for (let x = 0; x < frame.width; x++) {
+      const kept = inset
+        ? [-1, 0, 1].every((dy) =>
+            [-1, 0, 1].every((dx) => inside(frame, x + dx, y + dy))
+          )
+        : inside(frame, x, y);
+
+      if (!kept) {
+        grid[y][x] = '.';
+      }
+    }
+  }
+};
+
 // Outlines everything drawn: each open pixel beside a drawn one, across or diagonally, becomes the outline, or
 //  `soft[colour]` where every drawn pixel beside it is one of `soft`'s colours (smoke and steam take a lighter edge).
+//  What's drawn is first kept a pixel inside the tile's shape, so that its outline is inside the shape too.
 const outline = (grid, soft = {}) => {
+  if (frame.shape !== 'square') {
+    clip(grid, true);
+  }
+
   const copy = grid.map((row) => [...row]);
 
   for (let y = 0; y < frame.height; y++) {
@@ -513,7 +535,13 @@ Object.values(frames).forEach((packFrame) => {
     writeSprite(
       path.join(__dirname, '..', 'art', frame.dir, `${name}.png`),
       palette,
-      draw().map((row) => row.join('')),
+      (() => {
+        const grid = draw();
+
+        clip(grid);
+
+        return grid.map((row) => row.join(''));
+      })(),
       frame.width,
       frame.height
     )
