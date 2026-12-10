@@ -23,9 +23,8 @@ export interface PlaceOptions {
   terrainFeatures: TerrainFeatureRegistry;
   rules: RuleRegistry;
   randomNumberGenerator: () => number;
-  /** Where the world's map puts real places: `realPlaces`', unless a test gives its own. */
-  squareAt?: RealPlaces['squareAt'];
-  startSquares?: RealPlaces['startSquares'];
+  /** Where the world's map puts real places: `realPlaces`, unless a test gives its own. */
+  places?: RealPlaces;
 }
 
 /** How many natural wonders a world with `land` squares of land is given at random. */
@@ -152,14 +151,15 @@ const shuffled = <T>(items: T[], randomNumberGenerator: () => number): T[] => {
 /**
  * Gives `world` its natural wonders from `candidates`, and says where each went.
  *
- * Where the world's map puts real places (`squareAt`, a map of the Earth), each candidate goes to the square at its
- *  real place, if the map has one there for it that doesn't cut its land or sea in two (`keepsNeighboursJoined`), and
- *  no other is placed: the Earth is the real one. Elsewhere,
- *  `wonderCount` of them, chosen at random, each on a square it fits (`fits`), at random, at least `WONDER_DISTANCE`
- *  from the others. A candidate no square fits is passed over for the next. Every choice is `randomNumberGenerator`'s,
- *  so a world made from the same seed has the same wonders in the same places.
+ * On a map of the Earth (`places.locate` knows it), each candidate goes to the square nearest its real place
+ *  (`places.nearest`) that suits it: of its kind, land, or the sea beside the land for one on water (or the open sea,
+ *  where there's no coast that near), with no wonder on it, not cutting its land or sea in two
+ *  (`keepsNeighboursJoined`). One with no such square is left out, and no other is placed: the Earth is the real one.
+ *  Elsewhere, `wonderCount` of them, chosen at random, each on a square it fits (`fits`), at random, at least
+ *  `WONDER_DISTANCE` from the others. A candidate no square fits is passed over for the next. Every choice is
+ *  `randomNumberGenerator`'s, so a world made from the same seed has the same wonders in the same places.
  *
- * Either way, no wonder stands on or beside a square the map fixes for a player to start on (`startSquares`).
+ * Either way, no wonder stands on or beside a square the map fixes for a player to start on (`places.startSquares`).
  */
 export const placeNaturalWonders = ({
   world,
@@ -167,35 +167,51 @@ export const placeNaturalWonders = ({
   terrainFeatures,
   rules,
   randomNumberGenerator,
-  squareAt = realPlaces.squareAt,
-  startSquares = realPlaces.startSquares,
+  places = realPlaces,
 }: PlaceOptions): Placed[] => {
   const placed: Placed[] = [],
-    starts = startSquares(rules, world),
+    starts = places.startSquares(rules, world),
     clearOfStarts = (tile: Tile): boolean =>
       starts.every((start) => start.distanceFrom(tile) >= 2),
-    located = candidates
-      .map((candidate): [NaturalWonderCandidate, Tile | null] => [
-        candidate,
-        squareAt(
-          rules,
-          world,
-          candidate.at,
-          domainOf(candidate.sitsOn[0]) === 'water' ? 'coast' : 'land'
-        ),
-      ])
-      .filter(
-        (entry): entry is [NaturalWonderCandidate, Tile] => entry[1] !== null
-      );
+    onEarth = candidates.some(
+      ({ at }) => places.locate(rules, world, at) !== null
+    );
 
-  if (located.length > 0) {
-    located.forEach(([candidate, tile]) => {
-      if (
-        clearOfStarts(tile) &&
-        keepsNeighboursJoined(tile) &&
-        naturalWonderOn(tile, terrainFeatures) === null &&
-        putOn(candidate, tile, terrainFeatures, rules)
-      ) {
+  if (onEarth) {
+    candidates.forEach((candidate) => {
+      const suits =
+          (kind: (tile: Tile) => boolean) =>
+          (tile: Tile): boolean =>
+            kind(tile) &&
+            clearOfStarts(tile) &&
+            naturalWonderOn(tile, terrainFeatures) === null &&
+            keepsNeighboursJoined(tile),
+        onWater = domainOf(candidate.sitsOn[0]) === 'water',
+        tile = onWater
+          ? places.nearest(
+              rules,
+              world,
+              candidate.at,
+              suits(
+                (tile) =>
+                  tile.isWater() &&
+                  tile.getNeighbours().some((neighbour) => neighbour.isLand())
+              )
+            ) ??
+            places.nearest(
+              rules,
+              world,
+              candidate.at,
+              suits((tile) => tile.isWater())
+            )
+          : places.nearest(
+              rules,
+              world,
+              candidate.at,
+              suits((tile) => tile.isLand())
+            );
+
+      if (tile !== null && putOn(candidate, tile, terrainFeatures, rules)) {
         placed.push({ Wonder: candidate.Wonder, tile });
       }
     });

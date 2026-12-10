@@ -80,13 +80,21 @@ const EARTHS = [
   };
 });
 
-// A wonder on a map of the Earth (`play.ts`'s `map`) that's on, or beside, anyone's start.
+// A wonder on a map of the Earth (`play.ts`'s `map`) that's on, or beside, the start of a civilization the game can
+//  seat, or `['no starts']` where it can seat none of those the map has.
 const besideStarts = (map) => {
-  const topology = createTopology(map.topology, map.width, map.height);
+  const topology = createTopology(map.topology, map.width, map.height),
+    starts = map.starts.filter(({ civilization }) =>
+      map.civilizations.includes(civilization)
+    );
+
+  if (starts.length === 0) {
+    return ['no starts'];
+  }
 
   return map.wonders
     .filter(({ x, y }) =>
-      map.starts.some((start) => topology.distance(start.x, start.y, x, y) < 2)
+      starts.some((start) => topology.distance(start.x, start.y, x, y) < 2)
     )
     .map(({ wonder }) => wonder);
 };
@@ -479,12 +487,12 @@ module.exports = (play, directory, packagesCheck) => {
     ],
     [
       'with Religion too, its three wonders are in the game, with faith',
-      [both.present.classes, both.faithRules > 0, both.also],
       [
-        [...CORE, ...RELIGION].sort(),
-        true,
-        ['@civ-clone/natural-wonders-religion'],
+        both.present.classes,
+        both.faithRules > 0,
+        both.also.includes('@civ-clone/natural-wonders-religion'),
       ],
+      [[...CORE, ...RELIGION].sort(), true, true],
     ],
     [
       'Religion’s wonders give faith, and Mount Fuji’s and Uluru’s faith is added, where they are placed',
@@ -512,7 +520,19 @@ module.exports = (play, directory, packagesCheck) => {
       [true, []],
     ]),
     [
-      // The Earth's start squares come from the engine's real places module, a stub until it's published.
+      // Each wonder within `REAL_PLACE_REACH` steps (core-natural-wonder's) of the square the map has its real place
+      //  at: placed at random instead, or with the engine's rules not found, a wonder would be anywhere.
+      'with Religion too, on every map of the Earth, each wonder is at its real place, give or take 3 steps',
+      earthMaps
+        .map(([key, map]) => [
+          key,
+          map.realPlaces.filter(({ steps }) => steps === null || steps > 3),
+        ])
+        .filter(([, far]) => far.length > 0),
+      [],
+    ],
+    [
+      // The Earth's start squares come from each set's Earth (`natural-wonders-civ1-earth`, `natural-wonders-civ2-earth`).
       'with Religion too, on every map of the Earth, wonders are placed, none on or beside a start',
       earthMaps
         .map(([key, map]) => [key, map.wonders.length, besideStarts(map)])

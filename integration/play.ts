@@ -24,6 +24,8 @@ import { findEarthMap } from '@civ-clone/civ2-earth-generator';
 import { instance as earthStartTiles } from '@civ-clone/civ1-earth-generator/EarthStartTileRegistry';
 import { earthStartTiles as worldCivilizationsStarts } from '@civ-clone/civ1-world-civilizations/EarthStartTiles';
 import { naturalWonderDiscoveries } from '@civ-clone/core-natural-wonder/Discovery';
+import { candidatesOf } from '@civ-clone/core-natural-wonder/Candidates';
+import realPlaces from '@civ-clone/core-natural-wonder/lib/realPlaces';
 import { DISCOVERED_EVENT } from '@civ-clone/natural-wonders/registerDiscovery';
 import { happinessBonuses } from '@civ-clone/natural-wonders/HappinessBonus';
 
@@ -625,6 +627,10 @@ new Game(
               .getByTerrain(tile.terrain())
               .map((feature: any) => typeNameOf(feature.constructor as never)),
           })),
+          // The civilizations this game can seat: only their starts are anyone's.
+          civilizations: (defaultGame.civilizations.entries() as any[]).map(
+            (Civilization) => Civilization.name
+          ),
           // Every start the Earth has, whoever's: Civilization's and the world's civilizations', or Civilization II's.
           starts: [
             ...earthStartTiles.entries().map((start: any) => {
@@ -655,6 +661,26 @@ new Game(
               : []),
           ].filter((start) => start !== null),
           wonders: wonderSquares(),
+          // Each wonder's real place on the map (core-world-generator's `EarthLocation` rules), and how many steps
+          //  its square is from it.
+          realPlaces: wonderSquares().map(({ wonder, x, y }) => {
+            const candidate = candidatesOf(defaultGame)
+                .entries()
+                .find(({ Wonder }) => typeNameOf(Wonder as never) === wonder),
+              real =
+                candidate === undefined
+                  ? null
+                  : realPlaces.locate(defaultGame.rules, world, candidate.at);
+
+            return {
+              wonder,
+              real: real === null ? null : { x: real.x(), y: real.y() },
+              steps:
+                real === null
+                  ? null
+                  : world.topology().steps(real.x(), real.y(), x, y),
+            };
+          }),
         })
       );
 

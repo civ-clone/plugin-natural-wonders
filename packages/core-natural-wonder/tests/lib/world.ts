@@ -72,16 +72,19 @@ export const SOMEWHERE = { latitude: 0, longitude: 0 };
 
 /**
  * `world` puts every real place at its square `x`, `y` until `restore()`, as a map of the Earth puts a wonder's: the
- *  stand-in for the engine's answer.
+ *  stand-in for the engine's answer, which takes that square or none.
  */
 export const realPlaceAt = (x: number, y: number): { restore: () => void } => {
-  const { squareAt } = realPlaces;
+  const { locate, nearest } = realPlaces;
 
-  realPlaces.squareAt = (rules, world) => world.get(x, y);
+  realPlaces.locate = (rules, world) => world.get(x, y);
+  realPlaces.nearest = (rules, world, place, matches) =>
+    matches(world.get(x, y)) ? world.get(x, y) : null;
 
   return {
     restore: () => {
-      realPlaces.squareAt = squareAt;
+      realPlaces.locate = locate;
+      realPlaces.nearest = nearest;
     },
   };
 };

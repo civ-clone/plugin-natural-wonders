@@ -9,4 +9,5 @@ export * from './numbers';
 export * from './register';
 export * from './Discovery';
 export * from './Rules/NaturalWonderDiscovered';
+export * from './Rules/EarthStartSquares';
 export * from './lib/discover';

@@ -1,0 +1,28 @@
+{
+  "name": "@civ-clone/natural-wonders-civ1-earth",
+  "version": "0.1.0",
+  "description": "Natural wonders on Civilization's Earth, square and hexagonal, in a civ-clone game: no wonder stands on or beside a square a civilization starts on. Part of any game that has natural wonders and civ1-earth-generator's Earth, and of no other.",
+  "main": "index.js",
+  "repository": "git@github.com:civ-clone/plugin-natural-wonders.git",
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "civilization",
+    "civ-clone-plugin"
+  ],
+  "civ-clone": {
+    "when": [
+      "@civ-clone/natural-wonders",
+      "@civ-clone/civ1-earth-generator"
+    ]
+  },
+  "peerDependencies": {
+    "@civ-clone/civ1-earth-generator": "*",
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-natural-wonder": "^0.1.0",
+    "@civ-clone/core-rule": "^0.1.11",
+    "@civ-clone/core-world": "^0.1.27",
+    "@civ-clone/natural-wonders": "^0.1.0"
+  }
+}

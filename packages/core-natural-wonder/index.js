@@ -25,5 +25,6 @@ __exportStar(require("./numbers"), exports);
 __exportStar(require("./register"), exports);
 __exportStar(require("./Discovery"), exports);
 __exportStar(require("./Rules/NaturalWonderDiscovered"), exports);
+__exportStar(require("./Rules/EarthStartSquares"), exports);
 __exportStar(require("./lib/discover"), exports);
 //# sourceMappingURL=index.js.map

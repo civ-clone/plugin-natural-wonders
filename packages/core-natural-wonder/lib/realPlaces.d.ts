@@ -6,29 +6,25 @@ export interface RealPlace {
   latitude: number;
   longitude: number;
 }
-/**
- * The square a wonder wants at its real place: `'land'`, or `'coast'`, the sea beside the land (a reef, an island
- *  volcano).
- */
-export type PlaceKind = 'land' | 'coast';
+/** How far from a real place a wonder's square may be, in steps on the world's grid, as the Earth maps are drawn by hand. */
+export declare const REAL_PLACE_REACH = 3;
 /**
  * Where the world's map puts real places: the one module that asks the engine, so the rest of the package doesn't
  *  change when the engine's answer does.
  *
- * - `squareAt`: the square of `kind` nearest `place` on `world`, or `null` where the world isn't a map of the Earth,
- *   or the map has no such square near it;
- * - `startSquares`: the squares players start on that the world's map fixes (the Earth's), which no wonder may stand
- *   on or beside.
- *
- * Both are stubs until the engine's rule is published: a map of the Earth places its wonders at random, as any other
- *  world does.
+ * - `locate`: the square at `place` (core-world-generator's `EarthLocation` rules), or `null` where `world` isn't a
+ *   map of the Earth any rule knows;
+ * - `nearest`: the square nearest `place` that `matches`, within `REAL_PLACE_REACH` steps, or `null`;
+ * - `startSquares`: the squares the world's map fixes for players to start on (`EarthStartSquares`), which no wonder
+ *   may stand on or beside.
  */
 export interface RealPlaces {
-  squareAt(
+  locate(rules: RuleRegistry, world: World, place: RealPlace): Tile | null;
+  nearest(
     rules: RuleRegistry,
     world: World,
     place: RealPlace,
-    kind: PlaceKind
+    matches: (tile: Tile) => boolean
   ): Tile | null;
   startSquares(rules: RuleRegistry, world: World): Tile[];
 }

@@ -34,7 +34,7 @@
     "@civ-clone/core-rule": "^0.1.11",
     "@civ-clone/core-treasury": "^0.1.0",
     "@civ-clone/core-unit": "^0.1.34",
-    "@civ-clone/core-world-generator": "^0.1.10",
+    "@civ-clone/core-world-generator": "^0.1.11",
     "@civ-clone/core-yield": "^0.1.6"
   }
 }
