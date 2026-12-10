@@ -1,0 +1,22 @@
+{
+  "name": "@civ-clone/base-natural-wonder-greatbarrierreef",
+  "version": "0.1.0",
+  "description": "The Great Barrier Reef, a natural wonder for civ-clone: a reef off Queensland. What its square gives, and where it may stand.",
+  "main": "index.js",
+  "repository": "git@github.com:civ-clone/plugin-natural-wonders.git",
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "civilization",
+    "civ-clone-plugin"
+  ],
+  "peerDependencies": {
+    "@civ-clone/base-terrain-ocean": "^0.1.0",
+    "@civ-clone/base-terrain-yield-food": "^0.1.0",
+    "@civ-clone/base-terrain-yield-production": "^0.1.0",
+    "@civ-clone/base-terrain-yield-trade": "^0.1.0",
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-natural-wonder": "^0.1.0"
+  }
+}

@@ -1,0 +1,66 @@
+name: Build, test, and play the plugin in web-renderer
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # No lock file, so this tests what a host resolves. This project's dependencies' releases are often only minutes
+      #  old, and nothing here needs a dependency's build script.
+      - run: >-
+          pnpm install --no-frozen-lockfile
+          --config.block-exotic-subdeps=false
+          --config.minimum-release-age=0
+          --config.strict-dep-builds=false
+      - run: npm run prettier:check
+      - run: npm run ts:compile -- --force
+      - run: npm run prettier:format
+      # Stale or never committed output fails, as the packages are published as they are committed.
+      - run: |
+          git status --short --untracked-files=all -- '*.js' '*.d.ts' '*.js.map'
+          test -z "$(git status --porcelain --untracked-files=all -- '*.js' '*.d.ts' '*.js.map')"
+      - run: npm test
+
+  # The proof: the plugin installed in civ.one's renderer, with plugin-religion's for the wonders Religion brings,
+  #  played, saved and loaded.
+  web-renderer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: civ-clone/web-renderer
+          path: web-renderer
+      # A known commit of plugin-religion, so its changes can't break this one's checks unseen.
+      - uses: actions/checkout@v4
+        with:
+          repository: civ-clone/plugin-religion
+          ref: 7bf266da15db957a24fb167749bb999729e096fb
+          path: plugin-religion
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+        working-directory: web-renderer
+      # The engine packages its tools import (`topologies`, to measure the Earth's maps).
+      - run: >-
+          pnpm install --no-frozen-lockfile
+          --config.block-exotic-subdeps=false
+          --config.minimum-release-age=0
+          --config.strict-dep-builds=false
+      - run: node integration/run.js web-renderer plugin-religion
+      # With the plugins installed, the renderer still type-checks: what the build writes for them is code TypeScript
+      #  takes.
+      - run: npm run build:generate-translations-ts && npx tsc --noEmit -p tsconfig.json
+        working-directory: web-renderer

@@ -1,0 +1,21 @@
+{
+  "name": "@civ-clone/base-natural-wonder-uluru",
+  "version": "0.1.0",
+  "description": "Uluru, a natural wonder for civ-clone: a sandstone monolith in central Australia. What its square gives, and where it may stand.",
+  "main": "index.js",
+  "repository": "git@github.com:civ-clone/plugin-natural-wonders.git",
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "civilization",
+    "civ-clone-plugin"
+  ],
+  "peerDependencies": {
+    "@civ-clone/base-terrain-desert": "^0.1.0",
+    "@civ-clone/base-terrain-plains": "^0.1.0",
+    "@civ-clone/base-terrain-yield-food": "^0.1.0",
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-natural-wonder": "^0.1.0"
+  }
+}

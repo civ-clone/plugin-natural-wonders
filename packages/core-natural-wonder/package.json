@@ -1,0 +1,31 @@
+{
+  "name": "@civ-clone/core-natural-wonder",
+  "version": "0.1.0",
+  "main": "index.js",
+  "repository": "git@github.com:civ-clone/plugin-natural-wonders.git",
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "civilization",
+    "civ-clone-plugin"
+  ],
+  "description": "Natural wonders for civ-clone: the base class, the candidates a world draws from, their placement once its land is made, and what keeps their squares as they are. No wonders of its own: a package each brings those.",
+  "peerDependencies": {
+    "@civ-clone/base-civilization-barbarian": "^0.1.1",
+    "@civ-clone/base-global-warming": "^0.1.0",
+    "@civ-clone/core-data-object": "^0.1.20",
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-goody-hut": "^0.1.7",
+    "@civ-clone/core-player": "^0.1.10",
+    "@civ-clone/core-player-world": "^0.1.14",
+    "@civ-clone/core-registry": "^0.1.6",
+    "@civ-clone/core-rule": "^0.1.11",
+    "@civ-clone/core-terrain": "^0.1.4",
+    "@civ-clone/core-terrain-feature": "^0.1.5",
+    "@civ-clone/core-tile-improvement": "^0.1.6",
+    "@civ-clone/core-world": "^0.1.27",
+    "@civ-clone/core-world-generator": "^0.1.11",
+    "@civ-clone/core-yield": "^0.1.6"
+  }
+}
