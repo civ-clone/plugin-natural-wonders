@@ -56,8 +56,9 @@ when Religion (civ-clone/plugin-religion) is ticked too.
 
 The engine packages it builds on are peer dependencies, so a game has one copy of each.
 
-`ui-natural-wonders` is compiled by web-renderer's build, as `ui-religion` is, so it isn't built here. Its 32x32 sprites
-are drawn by `packages/ui-natural-wonders/tools/drawWonders.js`; run it to redraw `art/`.
+`ui-natural-wonders` is compiled by web-renderer's build, as `ui-religion` is, so it isn't built here. Its sprites, one
+per wonder for each pixel-art pack (square, hexagonal and isometric), are drawn by
+`packages/ui-natural-wonders/tools/drawWonders.js`; run it to redraw `art/`.
 
 ## Building and testing
 

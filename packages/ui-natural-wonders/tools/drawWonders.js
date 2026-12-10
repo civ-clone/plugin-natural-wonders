@@ -1,13 +1,22 @@
-// Draws the natural wonders' map sprites for the square pixel-art pack (32 by 32), `art/<name>.png`: original art, made
-//  by this script, MIT licensed with the package. Each is drawn over its square's terrain, as the pack's specials are,
-//  so it's open round its shape and the terrain shows through. Shapes are filled, shaded from the upper left as the
-//  pack's are, and outlined.
+// Draws the natural wonders' map sprites for each of the pixel-art packs, original art made by this script and MIT
+//  licensed with the package: `art/<name>.png` for the square pack (32 by 32), `art/hex/<name>.png` for the hexagonal
+//  one (32 by 36) and `art/iso/<name>.png` for the isometric one (64 by 32). Each is drawn over its square's terrain, as
+//  the packs' specials are, so it's open round its shape and the terrain shows through. Shapes are filled, shaded from
+//  the upper left as the packs' are, and outlined.
+//
+// Each wonder is drawn once, on a 32 by 32 design, and laid into each pack's tile by its frame: the square's as it is;
+//  the hexagon's a little smaller, standing on the hexagon's lower sides as the pack's mountains do; and the diamond's
+//  wider than tall, standing in its lower half as the isometric pack's mountains do. Outlines are drawn at the pack's
+//  own size, so they're one pixel wide in every pack.
 //
 //   node tools/drawWonders.js
 const path = require('path');
 const writeSprite = require('./writeSprite');
 
-const SIZE = 32;
+const { frames } = require('./frames');
+
+// The frame being drawn into.
+let frame = frames['civ1-pixelart'];
 
 const palette = {
   '.': null,
@@ -52,58 +61,97 @@ const palette = {
   X: [0xc8, 0xc4, 0xb4], // white wall in shade
 };
 
-const blank = () => Array.from({ length: SIZE }, () => Array(SIZE).fill('.'));
+const blank = () =>
+  Array.from({ length: frame.height }, () => Array(frame.width).fill('.'));
 
+// The design's pixel under the frame's pixel `x`, `y` (its centre), as whole design pixels.
+const designOf = (x, y) => [
+  (x + 0.5 - frame.ox) / frame.sx,
+  (y + 0.5 - frame.oy) / frame.sy,
+];
+
+// Colours the frame's pixels covering the design's pixel `x`, `y`, so a line of single pixels stays unbroken when the
+//  frame is larger than the design and isn't lost when it's smaller.
 const set = (grid, x, y, colour) => {
-  if (colour !== null && x >= 0 && x < SIZE && y >= 0 && y < SIZE) {
-    grid[y][x] = colour;
+  if (colour === null) {
+    return;
+  }
+
+  const left = Math.floor(frame.ox + x * frame.sx),
+    top = Math.floor(frame.oy + y * frame.sy),
+    right = Math.max(left + 1, Math.round(frame.ox + (x + 1) * frame.sx)),
+    bottom = Math.max(top + 1, Math.round(frame.oy + (y + 1) * frame.sy));
+
+  for (let py = top; py < bottom; py++) {
+    for (let px = left; px < right; px++) {
+      if (px >= 0 && px < frame.width && py >= 0 && py < frame.height) {
+        grid[py][px] = colour;
+      }
+    }
   }
 };
 
-// Fills the polygon `points` ([x, y] corners, in pixels), each pixel whose centre is inside it coloured `colour(x, y)`.
-const polygon = (grid, points, colour) => {
-  for (let y = 0; y < SIZE; y++) {
-    const cy = y + 0.5,
-      crossings = [];
+// Colours each of the frame's pixels whose centre is `inside` the design's shape `colour(x, y)`, by its design pixel.
+const fill = (grid, inside, colour) => {
+  for (let y = 0; y < frame.height; y++) {
+    for (let x = 0; x < frame.width; x++) {
+      const [dx, dy] = designOf(x, y);
 
-    points.forEach(([x1, y1], i) => {
-      const [x2, y2] = points[(i + 1) % points.length];
+      if (inside(dx, dy)) {
+        const value = colour(Math.floor(dx), Math.floor(dy));
 
-      if ((y1 <= cy && y2 > cy) || (y2 <= cy && y1 > cy)) {
-        crossings.push(x1 + ((cy - y1) / (y2 - y1)) * (x2 - x1));
-      }
-    });
-
-    crossings.sort((a, b) => a - b);
-
-    for (let i = 0; i + 1 < crossings.length; i += 2) {
-      for (let x = 0; x < SIZE; x++) {
-        if (x + 0.5 >= crossings[i] && x + 0.5 <= crossings[i + 1]) {
-          set(grid, x, y, colour(x, y));
+        if (value !== null) {
+          grid[y][x] = value;
         }
       }
     }
   }
 };
 
-// Fills the ellipse about `cx`, `cy` with radii `rx`, `ry`.
-const ellipse = (grid, cx, cy, rx, ry, colour) => {
-  for (let y = 0; y < SIZE; y++) {
-    for (let x = 0; x < SIZE; x++) {
-      if (((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1) {
-        set(grid, x, y, colour(x, y));
+// Fills the polygon `points` ([x, y] corners, in design pixels), each pixel inside it coloured `colour(x, y)`: inside
+//  between a pair of the crossings its row makes with the polygon's edges, edges included.
+const polygon = (grid, points, colour) =>
+  fill(
+    grid,
+    (x, y) => {
+      const crossings = [];
+
+      points.forEach(([x1, y1], i) => {
+        const [x2, y2] = points[(i + 1) % points.length];
+
+        if ((y1 <= y && y2 > y) || (y2 <= y && y1 > y)) {
+          crossings.push(x1 + ((y - y1) / (y2 - y1)) * (x2 - x1));
+        }
+      });
+
+      crossings.sort((first, second) => first - second);
+
+      for (let i = 0; i + 1 < crossings.length; i += 2) {
+        if (x >= crossings[i] && x <= crossings[i + 1]) {
+          return true;
+        }
       }
-    }
-  }
-};
+
+      return false;
+    },
+    colour
+  );
+
+// Fills the ellipse about `cx`, `cy` with radii `rx`, `ry`, in design pixels.
+const ellipse = (grid, cx, cy, rx, ry, colour) =>
+  fill(
+    grid,
+    (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1,
+    colour
+  );
 
 // Outlines everything drawn: each open pixel beside a drawn one, across or diagonally, becomes the outline, or
 //  `soft[colour]` where every drawn pixel beside it is one of `soft`'s colours (smoke and steam take a lighter edge).
 const outline = (grid, soft = {}) => {
   const copy = grid.map((row) => [...row]);
 
-  for (let y = 0; y < SIZE; y++) {
-    for (let x = 0; x < SIZE; x++) {
+  for (let y = 0; y < frame.height; y++) {
+    for (let x = 0; x < frame.width; x++) {
       if (copy[y][x] !== '.') {
         continue;
       }
@@ -458,11 +506,16 @@ const sprites = {
   },
 };
 
-Object.entries(sprites).forEach(([name, draw]) =>
-  writeSprite(
-    path.join(__dirname, '..', 'art', `${name}.png`),
-    palette,
-    draw().map((row) => row.join('')),
-    SIZE
-  )
-);
+Object.values(frames).forEach((packFrame) => {
+  frame = packFrame;
+
+  Object.entries(sprites).forEach(([name, draw]) =>
+    writeSprite(
+      path.join(__dirname, '..', 'art', frame.dir, `${name}.png`),
+      palette,
+      draw().map((row) => row.join('')),
+      frame.width,
+      frame.height
+    )
+  );
+});

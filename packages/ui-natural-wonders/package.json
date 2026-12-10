@@ -10,6 +10,14 @@
     "civilization",
     "civ-clone-plugin"
   ],
+  "files": [
+    "page.ts",
+    "worker.ts",
+    "images.d.ts",
+    "art",
+    "translations",
+    "tools"
+  ],
   "civ-clone": {
     "when": [
       "@civ-clone/natural-wonders"
