@@ -5,8 +5,8 @@ import Rule from '@civ-clone/core-rule/Rule';
  *  first time they see its square. What it brings them (`NaturalWonderDiscovery#first()` says whether they were the
  *  first) is a rules package's.
  */
-export declare class NaturalWonderDiscovered extends Rule<[
-    NaturalWonderDiscovery
-], void> {
-}
+export declare class NaturalWonderDiscovered extends Rule<
+  [NaturalWonderDiscovery],
+  void
+> {}
 export default NaturalWonderDiscovered;

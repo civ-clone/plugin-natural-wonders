@@ -11,5 +11,9 @@ import Tile from '@civ-clone/core-world/Tile';
  *  sight, a map shared, or the whole map revealed. Players who see a square in the same turn discover it in the order
  *  the engine shows it to them, the first of them first.
  */
-export declare const discover: (game: Game, tile: Tile, player: Player) => NaturalWonderDiscovery | null;
+export declare const discover: (
+  game: Game,
+  tile: Tile,
+  player: Player
+) => NaturalWonderDiscovery | null;
 export default discover;

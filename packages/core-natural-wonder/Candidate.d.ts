@@ -2,15 +2,15 @@ import NaturalWonder from './NaturalWonder';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 /** A square of one of the Earth's maps, as `earthKey` names the map. */
 export type EarthSquare = {
-    x: number;
-    y: number;
+  x: number;
+  y: number;
 };
 /**
  * Where a wonder stands on each of the Earth's maps it has a place on, by the map's key (`earthKey`): `'80x50'` for
  *  the square grid's, `'hex-odd-r/earth-civ5/80x52'` for another grid's.
  */
 export type EarthSquares = {
-    [mapKey: string]: EarthSquare;
+  [mapKey: string]: EarthSquare;
 };
 /**
  * A natural wonder a world can be given: its class, and what it needs of the square it stands on.
@@ -23,10 +23,10 @@ export type EarthSquares = {
  *   either, as the Earth is the real one.
  */
 export interface NaturalWonderCandidate {
-    Wonder: typeof NaturalWonder;
-    sitsOn: (typeof Terrain)[];
-    becomes?: typeof Terrain;
-    coast?: boolean;
-    earth: EarthSquares;
+  Wonder: typeof NaturalWonder;
+  sitsOn: (typeof Terrain)[];
+  becomes?: typeof Terrain;
+  coast?: boolean;
+  earth: EarthSquares;
 }
 export default NaturalWonderCandidate;

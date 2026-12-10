@@ -20,7 +20,9 @@ import PlayerTreasury from '@civ-clone/core-treasury/PlayerTreasury';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Tile from '@civ-clone/core-world/Tile';
 import { expect } from 'chai';
-import { happinessBonuses } from '../HappinessBonus';
+import NaturalWonderHappinessBonus, {
+  happinessBonuses,
+} from '../HappinessBonus';
 
 class TestSpring extends NaturalWonder {}
 class TestRock extends NaturalWonder {}
@@ -164,5 +166,17 @@ describe('the discovery bonus', (): void => {
     );
 
     expect(told).eql([{ bonus: 'gold', gold: 0 }]);
+  });
+});
+
+describe('the happiness record', (): void => {
+  it('is a class the game knows, so a save holding one loads', (): void => {
+    const game = new Game();
+
+    registerDiscovery(game);
+
+    expect(game.classes.get('NaturalWonderHappinessBonus')).equal(
+      NaturalWonderHappinessBonus
+    );
   });
 });

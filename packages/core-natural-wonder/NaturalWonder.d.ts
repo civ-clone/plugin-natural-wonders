@@ -6,6 +6,5 @@ import TerrainFeature from '@civ-clone/core-terrain-feature/TerrainFeature';
  *
  * Each wonder is a class of its own (`MountFuji`), with a name nothing else in a game has.
  */
-export declare class NaturalWonder extends TerrainFeature {
-}
+export declare class NaturalWonder extends TerrainFeature {}
 export default NaturalWonder;

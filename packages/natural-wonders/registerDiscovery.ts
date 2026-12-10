@@ -39,6 +39,9 @@ export type DiscoveryBonus =
  * Each discovery is told (`DISCOVERED_EVENT`), with what it brought.
  */
 export const registerDiscovery = (game: Game): void => {
+  // Saved with the game, so a load can make them again.
+  game.classes.register(NaturalWonderHappinessBonus);
+
   const bonusOf = (discovery: NaturalWonderDiscovery): DiscoveryBonus => {
     const bonuses = game.extension(happinessBonuses),
       player = discovery.player();

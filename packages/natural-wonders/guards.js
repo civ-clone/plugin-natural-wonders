@@ -1,5 +1,5 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
+'use strict';
+Object.defineProperty(exports, '__esModule', { value: true });
 exports.guards = void 0;
 /**
  * The engine's rules that keep units off a natural wonder's square and players from starting on one, once the engine

@@ -104,6 +104,7 @@ const wonderSquares = (): {
   y: number;
   terrain: string;
   others: string[];
+  improvements: string[];
 }[] =>
   (defaultGame.terrainFeatures.entries() as any[])
     .filter(isWonder)
@@ -117,6 +118,13 @@ const wonderSquares = (): {
         x: tile?.x() ?? -1,
         y: tile?.y() ?? -1,
         terrain: typeNameOf(feature.terrain().constructor as never),
+        // Tile improvements on it, pollution among them. There should be none.
+        improvements: (tile === undefined
+          ? []
+          : (defaultGame.tileImprovements.getByTile(tile) as any[])
+        ).map((improvement: any) =>
+          typeNameOf(improvement.constructor as never)
+        ),
         // Anything else on the square: a special resource, a river. There should be nothing.
         others: defaultGame.terrainFeatures
           .getByTerrain(feature.terrain())

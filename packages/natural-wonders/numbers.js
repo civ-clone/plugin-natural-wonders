@@ -1,4 +1,4 @@
-"use strict";
+'use strict';
 // What discovering a natural wonder brings: Dom's rules, after Civilization V (Brave New World).
 //
 // In Civilization V, every player who discovers a natural wonder, first or not, gains 1 Happiness for good
@@ -9,8 +9,11 @@
 //
 // Here, the first time a player is the first to discover a wonder, every city of theirs is happier for good, those
 //  founded later too. Every other discovery brings gold, Spain's numbers for everyone.
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.LATER_FINDER_GOLD = exports.FIRST_FINDER_GOLD = exports.FIRST_FINDER_HAPPINESS = void 0;
+Object.defineProperty(exports, '__esModule', { value: true });
+exports.LATER_FINDER_GOLD =
+  exports.FIRST_FINDER_GOLD =
+  exports.FIRST_FINDER_HAPPINESS =
+    void 0;
 /** The citizens made happy in each city of a player who was first to discover a natural wonder, once per player. */
 exports.FIRST_FINDER_HAPPINESS = 1;
 /** The gold a player gains for being the first to discover a natural wonder, once they've had their happiness. */
