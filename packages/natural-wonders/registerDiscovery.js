@@ -47,6 +47,7 @@ const Gold_1 = __importDefault(require("@civ-clone/base-city-yield-gold/Gold"));
 const Happiness_1 = __importDefault(require("@civ-clone/base-city-yield-happiness/Happiness"));
 const NaturalWonder_1 = __importDefault(require("@civ-clone/core-natural-wonder/NaturalWonder"));
 const NaturalWonderDiscovered_1 = __importDefault(require("@civ-clone/core-natural-wonder/Rules/NaturalWonderDiscovered"));
+const Discovery_1 = __importDefault(require("@civ-clone/core-natural-wonder/Discovery"));
 /** The event a discovery is told by, with the discovery and what it brought (`DiscoveryBonus`): the UI's notice. */
 exports.DISCOVERED_EVENT = 'natural-wonders:discovered';
 /**
@@ -78,9 +79,11 @@ const registerDiscovery = (game) => {
     };
     game.rules.register(new NaturalWonderDiscovered_1.default('natural-wonders:natural-wonder/discovered/bonus', new Effect_1.default((discovery) => {
         game.engine.emit(exports.DISCOVERED_EVENT, discovery, bonusOf(discovery));
-    })), new Yield_1.default('natural-wonders:city/yield/first-finder-happiness', new Criterion_1.default((city) => game.extension(HappinessBonus_1.happinessBonuses).byPlayer(city.player()) !== null), new Effect_1.default(() => new Happiness_1.default(numbers_1.FIRST_FINDER_HAPPINESS, NaturalWonder_1.default.name)), new Description_1.default({
+    })), new Yield_1.default('natural-wonders:city/yield/first-finder-happiness', new Criterion_1.default((city) => game.extension(HappinessBonus_1.happinessBonuses).byPlayer(city.player()) !== null), new Effect_1.default(() => new Happiness_1.default(numbers_1.FIRST_FINDER_HAPPINESS, NaturalWonder_1.default.name)), 
+    // Said of discovering one, not of each wonder, which would each seem to make every city happier.
+    new Description_1.default({
         type: 'happy',
-        subject: NaturalWonder_1.default,
+        subject: Discovery_1.default,
         value: numbers_1.FIRST_FINDER_HAPPINESS,
         scope: 'player',
     })));
