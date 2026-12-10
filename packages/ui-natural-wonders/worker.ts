@@ -25,7 +25,11 @@ export const discovered = (
   discovery: NaturalWonderDiscovery,
   bonus: DiscoveryBonus
 ): Notification | null => {
-  if (!ctx.view.owns(discovery.player())) {
+  // A discovery that brought nothing (a player with no treasury, as the barbarians are) isn't told of.
+  if (
+    !ctx.view.owns(discovery.player()) ||
+    (bonus.bonus === 'gold' && bonus.gold === 0)
+  ) {
     return null;
   }
 

@@ -21,10 +21,10 @@ i18next.addResources('en', 'world', {
 
 i18next.addResources('en', 'default', {
   'Civilopedia.section.naturalWonder': 'Natural Wonders',
-  'Civilopedia.kind.naturalWonder': 'Natural wonder',
+  'Civilopedia.kind.naturalWonder': 'Natural Wonder',
   'Civilopedia.name.NaturalWonderDiscovery': 'Natural wonders',
   'Civilopedia.text.NaturalWonderDiscovery':
-    'A natural wonder stands on a square of its own, which no unit can enter and no player starts on, and which nothing can be built on. A city can work it, for its terrain’s yields and the wonder’s own. You discover one when one of your units or cities first sees its square. The first time you are the first in the world to discover one, every one of your cities, now and to come, has one more happy citizen, for good. Each wonder you are first to discover after that brings 250 gold, and each one someone else found before you brings 100.',
+    'A natural wonder stands on a square of its own, which no unit can enter and no player starts on, and which nothing can be built on. A city can work it, for its terrain’s yields and the wonder’s own. You discover one the first time you see its square: from one of your units or cities, or on a map another player shares with you. The first time you are the first in the world to discover one, every one of your cities, now and to come, has one more happy citizen, for good. Each wonder you are first to discover after that brings 250 gold, and each one someone else found before you brings 100.',
   'Civilopedia.name.MountFuji': 'Mount Fuji',
   'Civilopedia.text.MountFuji':
     'Japan’s highest mountain, a volcano of almost perfect symmetry, has been climbed by pilgrims for centuries and painted by its artists for as long.',

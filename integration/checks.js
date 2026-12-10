@@ -100,15 +100,19 @@ const besideStarts = (map) => {
 };
 
 // What's wrong with the notices of discoveries a game's page was sent: they're those of one player's discoveries, as
-//  the rules told of them, each once, with the bonus it brought. The page's player isn't in the report, so any player
-//  whose discoveries match will do; with no notices, one of the players must have discovered nothing.
-const noticeProblems = (notices, told) => {
+//  the rules told of them, each once, with the bonus it brought (none for a discovery that brought nothing). The
+//  page's player isn't in the report, so any seated player whose discoveries match will do: with no notices, one of
+//  the seats must have discovered nothing that brought something.
+const noticeProblems = (notices, told, seats) => {
   const sent = notices.map(({ key, wonder, gold }) =>
       [key, wonder, gold].filter((part) => part !== undefined).join(' ')
     ),
-    players = [...new Set(told.map(({ player }) => player))],
+    brought = told.filter(
+      ({ bonus, gold }) => bonus === 'happiness' || gold > 0
+    ),
+    players = [...new Set(brought.map(({ player }) => player))],
     expectedOf = (player) =>
-      told
+      brought
         .filter((discovery) => discovery.player === player)
         .map(({ wonder, bonus, first, gold }) =>
           bonus === 'happiness'
@@ -118,7 +122,7 @@ const noticeProblems = (notices, told) => {
               } ${wonder} ${gold}`
         );
 
-  return sent.length === 0 ||
+  return (sent.length === 0 && players.length < seats) ||
     players.some(
       (player) => JSON.stringify(expectedOf(player)) === JSON.stringify(sent)
     )
@@ -624,8 +628,8 @@ module.exports = (play, directory, packagesCheck) => {
       'its player is told of each discovery, naming the bonus it brought',
       [
         games.some(({ wonderNotices }) => wonderNotices.length > 0),
-        games.flatMap(({ wonderNotices, discoveriesTold }) =>
-          noticeProblems(wonderNotices, discoveriesTold)
+        games.flatMap(({ wonderNotices, discoveriesTold, seats }) =>
+          noticeProblems(wonderNotices, discoveriesTold, seats)
         ),
       ],
       [true, []],

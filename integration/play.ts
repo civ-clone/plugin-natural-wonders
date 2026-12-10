@@ -755,6 +755,7 @@ new Game(
       inReachTurns,
       settled,
       workingWonders: workingWonders(),
+      seats: SEATS.length,
       // The notices the page was sent of discoveries (`ui-natural-wonders`), as sent.
       wonderNotices: sent
         .filter(
