@@ -1,0 +1,24 @@
+{
+  "name": "@civ-clone/base-natural-wonder-oldfaithful",
+  "version": "0.1.0",
+  "description": "Old Faithful, a natural wonder for civ-clone: a geyser in Yellowstone. What its square gives, and where it may stand.",
+  "main": "index.js",
+  "repository": "git@github.com:civ-clone/plugin-natural-wonders.git",
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "civilization",
+    "civ-clone-plugin"
+  ],
+  "peerDependencies": {
+    "@civ-clone/base-terrain-forest": "^0.1.0",
+    "@civ-clone/base-terrain-grassland": "^0.1.0",
+    "@civ-clone/base-terrain-hills": "^0.1.0",
+    "@civ-clone/base-terrain-plains": "^0.1.0",
+    "@civ-clone/base-terrain-tundra": "^0.1.0",
+    "@civ-clone/base-terrain-yield-trade": "^0.1.0",
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-natural-wonder": "^0.1.0"
+  }
+}

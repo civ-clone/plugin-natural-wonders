@@ -1,0 +1,29 @@
+"use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+__exportStar(require("./Candidate"), exports);
+__exportStar(require("./Candidates"), exports);
+__exportStar(require("./NaturalWonder"), exports);
+__exportStar(require("./lib/earth"), exports);
+__exportStar(require("./lib/guards"), exports);
+__exportStar(require("./lib/naturalWonderOn"), exports);
+__exportStar(require("./lib/place"), exports);
+__exportStar(require("./numbers"), exports);
+__exportStar(require("./register"), exports);
+__exportStar(require("./Discovery"), exports);
+__exportStar(require("./Rules/NaturalWonderDiscovered"), exports);
+__exportStar(require("./lib/discover"), exports);
+//# sourceMappingURL=index.js.map

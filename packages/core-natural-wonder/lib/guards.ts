@@ -1,0 +1,74 @@
+import Criterion from '@civ-clone/core-rule/Criterion';
+import Effect from '@civ-clone/core-rule/Effect';
+import High from '@civ-clone/core-rule/Priorities/High';
+import Terrain from '@civ-clone/core-terrain/Terrain';
+import TerrainFeatureRegistry from '@civ-clone/core-terrain-feature/TerrainFeatureRegistry';
+import Tile from '@civ-clone/core-world/Tile';
+import WarmedTerrain from '@civ-clone/base-global-warming/Rules/WarmedTerrain';
+import naturalWonderOn from './naturalWonderOn';
+
+// What keeps a natural wonder's square as it is, in one place: the engine's seams for what may stand on a square and
+//  where a player may start are new, and their shape may still change.
+
+/** Whether `tile` has a natural wonder: nothing may stand on it, start on it, or change its terrain. */
+export const isWonderSquare =
+  (terrainFeatures: TerrainFeatureRegistry) =>
+  (tile: Tile): boolean =>
+    naturalWonderOn(tile, terrainFeatures) !== null;
+
+/**
+ * A rule class the engine asks whether something may be done with a square, every rule's answer combined with "and":
+ *  it is given the rule's id, a criterion and an effect, as any `Rule` is.
+ */
+export type AndRule<A extends unknown[]> = new (
+  id: string,
+  ...values: (Criterion<A> | Effect<A, boolean>)[]
+) => unknown;
+
+/**
+ * The rule refusing a unit the square of a natural wonder: whatever moves it there (a step, a landing, a route that
+ *  ends there) asks the engine's entry rule, given the unit, the square it is on and the square it would enter.
+ */
+export const entryGuard = <A extends [unknown, Tile, Tile]>(
+  Rule: AndRule<A>,
+  terrainFeatures: TerrainFeatureRegistry
+) =>
+  new Rule(
+    'core-natural-wonder:unit/enter/not-a-wonder',
+    new Criterion<A>((unit: unknown, from: Tile, to: Tile): boolean =>
+      isWonderSquare(terrainFeatures)(to)
+    ),
+    new Effect<A, boolean>((): boolean => false)
+  );
+
+/** The rule refusing a player a start on the square of a natural wonder, given the square the picker considers. */
+export const seatGuard = <A extends [Tile, ...unknown[]]>(
+  Rule: AndRule<A>,
+  terrainFeatures: TerrainFeatureRegistry
+) =>
+  new Rule(
+    'core-natural-wonder:player/start/not-a-wonder',
+    new Criterion<A>((...[tile]: A): boolean =>
+      isWonderSquare(terrainFeatures)(tile)
+    ),
+    new Effect<A, boolean>((): boolean => false)
+  );
+
+/**
+ * Global warming leaves a natural wonder's square as it is: the first terrain a `WarmedTerrain` rule names decides, and
+ *  this one comes before a rule set's (`High`), naming the square's own, which leaves it unchanged.
+ */
+export const warmingGuard = (
+  terrainFeatures: TerrainFeatureRegistry
+): WarmedTerrain =>
+  new WarmedTerrain(
+    'core-natural-wonder:world/warmed-terrain/not-a-wonder',
+    new High(),
+    new Criterion((tile: Tile): boolean =>
+      isWonderSquare(terrainFeatures)(tile)
+    ),
+    new Effect(
+      (tile: Tile): typeof Terrain =>
+        tile.terrain().constructor as typeof Terrain
+    )
+  );

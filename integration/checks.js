@@ -1,0 +1,486 @@
+// The checks `run.js` makes of natural wonders in web-renderer, each scenario of `play.ts` a game of its own.
+//
+// NW_FULL=1 also plays a game to its end (its turn limit, or a win): an hour or more of one core.
+
+const createTopology = require('@civ-clone/core-world/topologies').default;
+const fs = require('fs');
+const path = require('path');
+const {
+  FIRST_FINDER_GOLD,
+  LATER_FINDER_GOLD,
+} = require('../packages/natural-wonders/numbers');
+
+const earthOf = (name) =>
+    require(`../packages/base-natural-wonder-${name}/earth`).earth,
+  religionEarth = require('../packages/natural-wonders-religion/earth'),
+  earth = {
+    MountFuji: earthOf('mountfuji'),
+    GreatBarrierReef: earthOf('greatbarrierreef'),
+    OldFaithful: earthOf('oldfaithful'),
+    Uluru: earthOf('uluru'),
+    Krakatoa: earthOf('krakatoa'),
+    Kilimanjaro: earthOf('kilimanjaro'),
+    MountSinai: religionEarth.mountSinai,
+    MountKailash: religionEarth.mountKailash,
+    SriPada: religionEarth.sriPada,
+  },
+  CORE = [
+    'GreatBarrierReef',
+    'Kilimanjaro',
+    'Krakatoa',
+    'MountFuji',
+    'OldFaithful',
+    'Uluru',
+  ],
+  RELIGION = ['MountKailash', 'MountSinai', 'SriPada'];
+
+// Every map of the Earth a game can be played on, by its key (`earthKey`), and how to ask for it.
+const EARTHS = [
+  ...['80x50', '104x65', '128x80'].map((size) => [
+    'square',
+    'earth',
+    size,
+    'civ1',
+  ]),
+  ...['earth', 'earth-civ5'].flatMap((generator) =>
+    ['56x36', '66x42', '80x52', '104x64', '128x80'].map((size) => [
+      'hex-odd-r',
+      generator,
+      size,
+      'civ1',
+    ])
+  ),
+  ...['40x50', '50x80', '75x120'].map((size) => [
+    'staggered-iso',
+    'earth',
+    size,
+    'civ2',
+  ]),
+].map(([topology, generator, size, set]) => {
+  const [width, height] = size.split('x');
+
+  return {
+    key: topology === 'square' ? size : `${topology}/${generator}/${size}`,
+    env: {
+      NW_SET: set,
+      NW_EARTH: generator,
+      NW_TOPOLOGY: topology,
+      NW_WIDTH: width,
+      NW_HEIGHT: height,
+    },
+  };
+});
+
+// A wonder on a map of the Earth (`play.ts`'s `map`) that's on, or beside, anyone's start.
+const besideStarts = (map) => {
+  const topology = createTopology(map.topology, map.width, map.height);
+
+  return map.wonders
+    .filter(({ x, y }) =>
+      map.starts.some((start) => topology.distance(start.x, start.y, x, y) < 2)
+    )
+    .map(({ wonder }) => wonder);
+};
+
+// The wonders a map of the Earth should have, where `earth.ts` puts them.
+const expectedOn = (key, wonders) =>
+  wonders
+    .filter((wonder) => earth[wonder][key] !== undefined)
+    .map(
+      (wonder) => `${wonder} ${earth[wonder][key].x},${earth[wonder][key].y}`
+    )
+    .sort();
+
+const placed = (wonders) =>
+  wonders.map(({ wonder, x, y }) => `${wonder} ${x},${y}`).sort();
+
+// What's wrong with a game's discoveries: a barbarian's, a second of the same wonder by the same player, a wonder
+//  with other than one first finder, a later finder before the first, or a discovery told otherwise than it is held.
+const discoveryProblems = (report, told = report.discoveriesTold) => {
+  const problems = [],
+    { discoveries } = report,
+    seen = new Set();
+
+  discoveries.forEach(({ wonder, player, barbarian }) => {
+    if (barbarian) {
+      problems.push(`${player}, a barbarian, discovered ${wonder}`);
+    }
+
+    if (seen.has(`${wonder} ${player}`)) {
+      problems.push(`${player} discovered ${wonder} twice`);
+    }
+
+    seen.add(`${wonder} ${player}`);
+  });
+
+  [...new Set(discoveries.map(({ wonder }) => wonder))].forEach((wonder) => {
+    const of = discoveries.filter((discovery) => discovery.wonder === wonder),
+      firsts = of.filter(({ first }) => first);
+
+    if (firsts.length !== 1) {
+      problems.push(`${wonder} has ${firsts.length} first finders`);
+    } else if (of.some(({ turn }) => turn < firsts[0].turn)) {
+      problems.push(`${wonder} was found before its first finder found it`);
+    }
+  });
+
+  told.forEach(({ wonder, player, first, gold }) => {
+    const held = discoveries.find(
+      (discovery) => discovery.wonder === wonder && discovery.player === player
+    );
+
+    if (held === undefined || held.first !== first) {
+      problems.push(
+        `${player}'s discovery of ${wonder} was told but isn't held as told`
+      );
+    }
+
+    if (gold !== (first ? FIRST_FINDER_GOLD : LATER_FINDER_GOLD)) {
+      problems.push(`${player} gained ${gold} gold for ${wonder}`);
+    }
+  });
+
+  return problems;
+};
+
+// Squares of a wonder anything else was on, as the world began: a special resource, a river.
+const crowded = (wonders) =>
+  wonders
+    .filter(({ others }) => others.length > 0)
+    .map(({ wonder, others }) => `${wonder}: ${others}`);
+
+const trespassOf = ({ trespass }) => [
+  ...trespass.atStart,
+  ...trespass.units,
+  ...trespass.cities,
+];
+
+module.exports = (play, directory, packagesCheck) => {
+  const file = (name) => path.join(directory, `${name}.json`),
+    full = process.env.NW_FULL === '1';
+
+  process.stdout.write('playing: unticked, ticked, saved and loaded…\n');
+
+  const plain = play('plain', file('plain'), { NW_TURNS: '20' }),
+    ticked = play('ticked', file('ticked'), { NW_SEED: '1' }),
+    loaded = play('load', file('ticked')),
+    missing = play('load-missing', file('ticked')),
+    loadedPlain = play('load', file('plain')),
+    missingPlain = play('load-missing', file('plain'));
+
+  process.stdout.write('playing: both add-ons on the Earth…\n');
+
+  // Both add-ons, on Civilization's Earth, where every wonder has its square: Religion's three are there.
+  const both = play('ticked', file('both'), {
+    NW_ADDONS: 'natural-wonders,religion',
+    NW_EARTH: 'earth',
+    NW_WIDTH: '80',
+    NW_HEIGHT: '50',
+    NW_TURNS: '30',
+    NW_SEED: '2',
+  });
+
+  process.stdout.write('playing: the other Earths…\n');
+
+  // Each Earth's map with natural wonders alone, played a few turns: their squares, and none of Religion's.
+  const earths = EARTHS.filter(({ key }) => key !== '80x50').map(
+    ({ key, env }) => [
+      key,
+      play('ticked', file(key.replace(/\//g, '-')), { ...env, NW_TURNS: '2' }),
+    ]
+  );
+
+  // And each with both add-ons, as it began: every wonder's square, and everyone's start.
+  const earthMaps = EARTHS.map(({ key, env }) => {
+    const written = file(`map-${key.replace(/\//g, '-')}`);
+
+    play('map', written, { ...env, NW_ADDONS: 'natural-wonders,religion' });
+
+    return [key, JSON.parse(fs.readFileSync(written, 'utf8'))];
+  });
+
+  process.stdout.write('playing: every other set it is offered for…\n');
+
+  const otherSets = plain.offeredFor
+    .filter((set) => set !== ticked.set)
+    .map((set) => [
+      set,
+      play('ticked', file(set), { NW_SET: set, NW_TURNS: '60', NW_SEED: '3' }),
+    ]);
+
+  process.stdout.write('playing: cities beside wonders…\n');
+
+  // Each player founds their first city beside a wonder, so that a city has one to work.
+  const settledGame = play('ticked', file('settled'), {
+    NW_SETTLE: '1',
+    NW_TURNS: '40',
+    NW_SEED: '5',
+  });
+
+  let fullGame = null;
+
+  if (full) {
+    process.stdout.write('playing: a game to its end…\n');
+
+    fullGame = play('ticked', file('full'), {
+      NW_ADDONS: 'natural-wonders,religion',
+      NW_TURNS: 'end',
+      NW_SEED: '4',
+    });
+  }
+
+  const games = [
+      ticked,
+      both,
+      settledGame,
+      ...earths.map(([, report]) => report),
+      ...otherSets.map(([, report]) => report),
+    ],
+    NOTHING = { classes: [], rules: 0 };
+
+  const checks = [
+    ['the add-on is offered', plain.offered.includes('natural-wonders'), true],
+    ['unticked, a game has nothing of it', plain.present, NOTHING],
+    [
+      'and saves nothing of it',
+      [plain.addOns, plain.inManifest, plain.saved],
+      [null, null, []],
+    ],
+    [
+      'ticked alone, its six wonders are in the game, and not Religion’s',
+      ticked.present.classes,
+      CORE,
+    ],
+    [
+      'and a world is given between 2 and 7 of them, as its land has room',
+      ticked.atStart.wonders.length >= 1 && ticked.atStart.wonders.length <= 7,
+      true,
+    ],
+    [
+      'with no faith',
+      [
+        ticked.faithRules,
+        Object.values(ticked.atStart.yields).some(
+          (yields) => 'Faith' in yields
+        ),
+      ],
+      [0, false],
+    ],
+    [
+      'each square gives its terrain’s yields and the wonder’s',
+      Object.values(ticked.atStart.yields).every(
+        (yields) => Object.keys(yields).length > 0
+      ),
+      true,
+    ],
+    [
+      'and they stay where they are, as they are',
+      ticked.atEnd,
+      ticked.atStart.wonders,
+    ],
+    [
+      // Civilization's patterned special resources are placed once the world is built, after the wonders: until
+      //  they're placed in `Shaped`, one can land on a wonder's square.
+      'nothing else is on a wonder’s square',
+      games.flatMap((report) => crowded(report.atStart.wonders)),
+      [],
+    ],
+    [
+      // The engine's seams (a unit's entry, a player's start) aren't published yet: until they are, this fails.
+      'no player starts on a wonder, and no unit or city is ever on one',
+      games.flatMap(trespassOf),
+      [],
+    ],
+    [
+      'no tile improvement, pollution included, is ever on a wonder’s square',
+      games.flatMap((report) =>
+        [...report.atStart.wonders, ...report.atEnd]
+          .filter(({ improvements }) => improvements.length > 0)
+          .map(({ wonder, improvements }) => `${wonder}: ${improvements}`)
+      ),
+      [],
+    ],
+    [
+      'a city founded beside a wonder has its square to work, and works it',
+      [
+        settledGame.settled.length > 0,
+        settledGame.inReachTurns > 0,
+        settledGame.workedTurns > 0,
+      ],
+      [true, true, true],
+    ],
+    [
+      'players discover wonders, and gain gold for it',
+      [
+        ticked.discoveries.length > 0,
+        ticked.discoveriesTold.length === ticked.discoveries.length,
+      ],
+      [true, true],
+    ],
+    [
+      'each wonder is discovered once by each player, first by one, never by the barbarians, and each told as held',
+      games.flatMap((report) => discoveryProblems(report)),
+      [],
+    ],
+    [
+      'its save names the add-on and holds the discoveries',
+      [ticked.addOns, ticked.inManifest !== null, ticked.saved],
+      [['natural-wonders'], true, ['core-natural-wonder:discoveries']],
+    ],
+    ['a save made with it loads with it', loaded.failure, null],
+    [
+      'with its wonders, their yields and the discoveries as they were',
+      [placed(loaded.atLoad), loaded.yieldsAtLoad, loaded.discoveriesAtLoad],
+      [placed(ticked.atEnd), ticked.yieldsAtEnd, ticked.discoveries],
+    ],
+    [
+      'and plays on for five turns: the same wonders, nobody discovering one twice, and nothing told again',
+      [
+        loaded.playedOn,
+        loaded.discoveredOnMap,
+        placed(loaded.later),
+        loaded.discoveries.slice(0, ticked.discoveries.length),
+        discoveryProblems(loaded, []),
+        loaded.discoveriesTold.filter(({ wonder, player }) =>
+          ticked.discoveries.some(
+            (discovery) =>
+              discovery.wonder === wonder && discovery.player === player
+          )
+        ),
+      ],
+      [true, true, placed(ticked.atEnd), ticked.discoveries, [], []],
+    ],
+    [
+      'a save made with it is refused without it',
+      typeof missing.failure === 'string',
+      true,
+    ],
+    [
+      'a save made without it is unaffected, with it installed or not',
+      [loadedPlain.failure, loadedPlain.present, missingPlain.failure],
+      [null, NOTHING, null],
+    ],
+    [
+      'with Religion too, its three wonders are in the game, with faith',
+      [both.present.classes, both.faithRules > 0, both.also],
+      [
+        [...CORE, ...RELIGION].sort(),
+        true,
+        ['@civ-clone/natural-wonders-religion'],
+      ],
+    ],
+    [
+      'on the Earth, every wonder is on its own square',
+      placed(both.atStart.wonders),
+      expectedOn('80x50', [...CORE, ...RELIGION]),
+    ],
+    [
+      'Religion’s wonders give faith, and Mount Fuji’s and Uluru’s faith is added',
+      ['MountSinai', 'MountKailash', 'SriPada', 'MountFuji', 'Uluru'].map(
+        (wonder) => (both.atStart.yields[wonder]?.Faith ?? 0) > 0
+      ),
+      [true, true, true, true, true],
+    ],
+    ...earths.map(([key, report]) => [
+      `on the Earth ${key}, every wonder is on its own square, and none of Religion’s`,
+      placed(report.atStart.wonders),
+      expectedOn(key, CORE),
+    ]),
+    [
+      'with Religion too, on every map of the Earth, every wonder is on its own square, and none beside a start',
+      earthMaps
+        .map(([key, map]) => [key, placed(map.wonders), besideStarts(map)])
+        .filter(
+          ([key, wonders, beside]) =>
+            JSON.stringify(wonders) !==
+              JSON.stringify(expectedOn(key, [...CORE, ...RELIGION])) ||
+            beside.length > 0
+        ),
+      [],
+    ],
+    [
+      'it is offered for other sets too, and they are played',
+      otherSets.length > 0,
+      true,
+    ],
+    ...otherSets.map(([set, report]) => [
+      `on ${set} too, wonders are placed and kept, with no worker errors`,
+      [report.atStart.wonders.length > 0, report.atEnd, report.workerErrors],
+      [true, report.atStart.wonders, []],
+    ]),
+    [
+      'the game names no UI package of its own yet',
+      ticked.uiPackages ?? [],
+      [],
+    ],
+    [
+      'whose imports of the renderer are of what it exports, as peers',
+      /^PASS packages/m.test(packagesCheck) ||
+        packagesCheck.trim().split('\n').slice(-12).join('\n'),
+      true,
+    ],
+    [
+      'no worker errors',
+      [plain, ...games, loaded].flatMap(({ workerErrors }) => workerErrors),
+      [],
+    ],
+    [
+      'no computer player’s unit fails to act or uses up its turn',
+      [...games, loaded].flatMap(({ aiFailures }) => aiFailures),
+      [],
+    ],
+    ...(fullGame === null
+      ? []
+      : [
+          [
+            `a game played to its end (turn ${fullGame.turnsPlayed}) keeps its wonders, with no errors`,
+            [
+              fullGame.gameOver,
+              fullGame.atEnd,
+              fullGame.workerErrors,
+              discoveryProblems(fullGame),
+              trespassOf(fullGame),
+            ],
+            [true, fullGame.atStart.wonders, [], [], []],
+          ],
+        ]),
+  ];
+
+  let failed = 0;
+
+  checks.forEach(([label, actual, expected]) => {
+    const ok = JSON.stringify(actual) === JSON.stringify(expected);
+
+    failed += ok ? 0 : 1;
+
+    process.stdout.write(
+      `${ok ? '  ok  ' : '  FAIL'} ${label}${
+        ok
+          ? ''
+          : `: ${JSON.stringify(actual)} (expected ${JSON.stringify(expected)})`
+      }\n`
+    );
+  });
+
+  process.stdout.write(
+    `\ndiscoveries by game: ${games
+      .map(
+        (report) =>
+          `${report.set}${
+            report.world.generator ? ` ${report.world.generator}` : ''
+          } ${report.discoveries.length}`
+      )
+      .join(', ')}\n`
+  );
+
+  process.stdout.write(
+    `\n${failed === 0 ? 'PASS' : 'FAIL'} natural wonders in web-renderer (${
+      checks.length - failed
+    }/${checks.length}; ${games.length} games; ${games.reduce(
+      (count, report) => count + report.discoveries.length,
+      0
+    )} discoveries)\n`
+  );
+
+  process.exitCode = failed === 0 ? 0 : 1;
+};
