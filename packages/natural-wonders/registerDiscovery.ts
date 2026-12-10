@@ -86,9 +86,10 @@ export const registerDiscovery = (game: Game): void => {
       new Effect(
         (): Yield => new Happiness(FIRST_FINDER_HAPPINESS, NaturalWonder.name)
       ),
+      // Said of discovering one, not of each wonder, which would each seem to make every city happier.
       new Description({
         type: 'happy',
-        subject: NaturalWonder,
+        subject: NaturalWonderDiscovery,
         value: FIRST_FINDER_HAPPINESS,
         scope: 'player',
       })

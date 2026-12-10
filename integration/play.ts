@@ -715,6 +715,19 @@ new Game(
 
     writeFileSync(file, JSON.stringify(written));
 
+    // The Civilopedia's entries of natural wonders, as the page is sent them (`ui-natural-wonders`).
+    const civilopedia = ((await ask('getCivilopedia', null)) as any[])
+      .filter(
+        ({ key, kind }) =>
+          kind === 'naturalWonder' || key === 'NaturalWonderDiscovery'
+      )
+      .map(({ key, kind, links, effects }) => ({
+        key,
+        kind,
+        links: [...(links ?? [])].sort(),
+        effects: effects.map(({ type }: { type: string }) => type),
+      }));
+
     report({
       offered: (offered.addOns ?? []).map(({ id }: { id: string }) => id),
       offeredFor:
@@ -742,6 +755,19 @@ new Game(
       inReachTurns,
       settled,
       workingWonders: workingWonders(),
+      // The notices the page was sent of discoveries (`ui-natural-wonders`), as sent.
+      wonderNotices: sent
+        .filter(
+          ({ channel, data }) =>
+            channel === 'gameNotification' &&
+            JSON.stringify(data).includes('NaturalWonder.discovered')
+        )
+        .map(({ data }) => {
+          const notice = data.objects[data.hierarchy['#ref']];
+
+          return { key: notice.key, ...notice.data };
+        }),
+      civilopedia,
       faithRules: defaultGame.rules
         .entries()
         .filter((rule) => /^natural-wonders-religion:/.test(rule.id() ?? ''))

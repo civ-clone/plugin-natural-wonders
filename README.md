@@ -44,16 +44,20 @@ when Religion (civ-clone/plugin-religion) is ticked too.
 
 ## Packages
 
-| Package                                                                        | What it is                                                                                                     |
-| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| [`@civ-clone/core-natural-wonder`](packages/core-natural-wonder)               | `NaturalWonder`, the candidates, placement, the guards and discoveries.                                        |
-| `@civ-clone/base-natural-wonder-*`                                             | One package per wonder: its class, the terrain it stands on, its yields and where it really is.                |
-| [`@civ-clone/natural-wonders`](packages/natural-wonders)                       | The add-on: the six wonders and the discovery bonus.                                                           |
-| [`@civ-clone/natural-wonders-religion`](packages/natural-wonders-religion)     | Mount Sinai, Mount Kailash and Sri Pada, and Mount Fuji's and Uluru's faith, when Religion is in the game too. |
-| [`@civ-clone/natural-wonders-civ1-earth`](packages/natural-wonders-civ1-earth) | The start squares of Civilization's Earths, square and hexagonal, which no wonder stands on or beside.         |
-| [`@civ-clone/natural-wonders-civ2-earth`](packages/natural-wonders-civ2-earth) | The start squares of Civilization II's Earth, likewise.                                                        |
+| Package                                                                        | What it is                                                                                                             |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| [`@civ-clone/core-natural-wonder`](packages/core-natural-wonder)               | `NaturalWonder`, the candidates, placement, the guards and discoveries.                                                |
+| `@civ-clone/base-natural-wonder-*`                                             | One package per wonder: its class, the terrain it stands on, its yields and where it really is.                        |
+| [`@civ-clone/natural-wonders`](packages/natural-wonders)                       | The add-on: the six wonders and the discovery bonus.                                                                   |
+| [`@civ-clone/natural-wonders-religion`](packages/natural-wonders-religion)     | Mount Sinai, Mount Kailash and Sri Pada, and Mount Fuji's and Uluru's faith, when Religion is in the game too.         |
+| [`@civ-clone/natural-wonders-civ1-earth`](packages/natural-wonders-civ1-earth) | The start squares of Civilization's Earths, square and hexagonal, which no wonder stands on or beside.                 |
+| [`@civ-clone/natural-wonders-civ2-earth`](packages/natural-wonders-civ2-earth) | The start squares of Civilization II's Earth, likewise.                                                                |
+| [`@civ-clone/ui-natural-wonders`](packages/ui-natural-wonders)                 | What a player sees: the wonders on the 2D and 3D maps, their Civilopedia pages, their names and the discovery notices. |
 
 The engine packages it builds on are peer dependencies, so a game has one copy of each.
+
+`ui-natural-wonders` is compiled by web-renderer's build, as `ui-religion` is, so it isn't built here. Its 32x32 sprites
+are drawn by `packages/ui-natural-wonders/tools/drawWonders.js`; run it to redraw `art/`.
 
 ## Building and testing
 
@@ -75,7 +79,8 @@ both add-ons on the Earth; every map of the Earth; and every set the add-on is o
 
 - where the wonders are and what their squares give, and on the Earth that each is at its real place;
 - that no unit or city is ever on a wonder's square;
-- the discoveries;
+- the discoveries, and the notices each player is sent about them;
+- that the UI package is found with the add-on, and its Civilopedia pages;
 - that a save loads again;
 - that a save made with the add-on is refused without it.
 

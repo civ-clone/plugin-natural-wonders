@@ -99,6 +99,69 @@ const besideStarts = (map) => {
     .map(({ wonder }) => wonder);
 };
 
+// What's wrong with the notices of discoveries a game's page was sent: they're those of one player's discoveries, as
+//  the rules told of them, each once, with the bonus it brought. The page's player isn't in the report, so any player
+//  whose discoveries match will do; with no notices, one of the players must have discovered nothing.
+const noticeProblems = (notices, told) => {
+  const sent = notices.map(({ key, wonder, gold }) =>
+      [key, wonder, gold].filter((part) => part !== undefined).join(' ')
+    ),
+    players = [...new Set(told.map(({ player }) => player))],
+    expectedOf = (player) =>
+      told
+        .filter((discovery) => discovery.player === player)
+        .map(({ wonder, bonus, first, gold }) =>
+          bonus === 'happiness'
+            ? `NaturalWonder.discovered.happiness ${wonder}`
+            : `NaturalWonder.discovered.${
+                first ? 'first' : 'later'
+              } ${wonder} ${gold}`
+        );
+
+  return sent.length === 0 ||
+    players.some(
+      (player) => JSON.stringify(expectedOf(player)) === JSON.stringify(sent)
+    )
+    ? []
+    : [{ sent, told }];
+};
+
+// What's wrong with a game's Civilopedia entries of natural wonders: a page on discovering them, linked to every wonder
+//  in the game, which says the happiness; and a page for each wonder, under its own kind, linked back, which says what
+//  its square gives, and not the happiness, which isn't each wonder's.
+const civilopediaProblems = (report) => {
+  const wonders = report.present.classes,
+    concept = report.civilopedia.find(
+      ({ key }) => key === 'NaturalWonderDiscovery'
+    ),
+    problems = [];
+
+  if (
+    concept === undefined ||
+    concept.kind !== 'concept' ||
+    JSON.stringify(concept.links) !== JSON.stringify(wonders) ||
+    !concept.effects.includes('happy')
+  ) {
+    problems.push({ concept });
+  }
+
+  wonders.forEach((wonder) => {
+    const entry = report.civilopedia.find(({ key }) => key === wonder);
+
+    if (
+      entry === undefined ||
+      entry.kind !== 'naturalWonder' ||
+      JSON.stringify(entry.links) !== '["NaturalWonderDiscovery"]' ||
+      !entry.effects.includes('terrain_yield') ||
+      entry.effects.includes('happy')
+    ) {
+      problems.push({ wonder, entry });
+    }
+  });
+
+  return problems;
+};
+
 const placed = (wonders) =>
   wonders.map(({ wonder, x, y }) => `${wonder} ${x},${y}`).sort();
 
@@ -550,10 +613,31 @@ module.exports = (play, directory, packagesCheck) => {
       [true, report.atStart.wonders, []],
     ]),
     [
-      'the game names no UI package of its own yet',
-      ticked.uiPackages ?? [],
-      [],
+      'the game names its UI package, and Religion’s beside it when both are ticked',
+      [ticked.uiPackages ?? [], (both.uiPackages ?? []).sort()],
+      [
+        ['@civ-clone/ui-natural-wonders'],
+        ['@civ-clone/ui-natural-wonders', '@civ-clone/ui-religion'],
+      ],
     ],
+    [
+      'its player is told of each discovery, naming the bonus it brought',
+      [
+        games.some(({ wonderNotices }) => wonderNotices.length > 0),
+        games.flatMap(({ wonderNotices, discoveriesTold }) =>
+          noticeProblems(wonderNotices, discoveriesTold)
+        ),
+      ],
+      [true, []],
+    ],
+    ...[
+      ['natural wonders alone', ticked],
+      ['with Religion too', both],
+    ].map(([name, report]) => [
+      `${name}, the Civilopedia has a page for each wonder in the game, linked to discovering them, which says its happiness`,
+      civilopediaProblems(report),
+      [],
+    ]),
     [
       'whose imports of the renderer are of what it exports, as peers',
       /^PASS packages/m.test(packagesCheck) ||

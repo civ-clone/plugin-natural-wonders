@@ -1,0 +1,34 @@
+{
+  "name": "@civ-clone/ui-natural-wonders",
+  "version": "0.1.0",
+  "description": "What civ-clone's renderer shows of natural wonders: their pictures on the pixel-art map and their shapes on the 3D map, Civilopedia pages, and the news of each one a player discovers.",
+  "repository": "git@github.com:civ-clone/plugin-natural-wonders.git",
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "civilization",
+    "civ-clone-plugin"
+  ],
+  "civ-clone": {
+    "when": [
+      "@civ-clone/natural-wonders"
+    ],
+    "ui": {
+      "page": "./page.ts",
+      "worker": "./worker.ts",
+      "translations": "./translations"
+    }
+  },
+  "peerDependencies": {
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-natural-wonder": "^0.1.0",
+    "@civ-clone/natural-wonders": "^0.1.0",
+    "@civ-clone/ui-assets": "*",
+    "@civ-clone/ui-map": "*",
+    "@civ-clone/ui-platform": "*",
+    "@civ-clone/ui-protocol": "*",
+    "@civ-clone/ui-worker-client": "*",
+    "i18next": "*"
+  }
+}
