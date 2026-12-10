@@ -10,11 +10,12 @@ When you tick the add-on in New Game's Rules section, for any set, the world get
   Earth's maps each one will stand at its real place, from its latitude and longitude. Until the engine can find the
   square at a latitude and longitude (`lib/realPlaces.ts` is a stub), they're placed there at random too. Placement
   uses the game's random numbers, so a seeded game places them the same way every time.
-- **Each one is a square a city can work.** It gives its terrain's yields plus the wonder's own. Global warming leaves
-  it as it is. Anything built on it, pollution included, is taken off again, and so is any special resource or goody
-  hut the rule set puts there. Once the engine has the seams for
-  them, no unit can enter it (so no unit can improve it or change its terrain) and no player starts on it. On the Earth's maps, none
-  stands on or beside a square the map fixes for a player to start on.
+- **Each one is a square a city can work.** It gives its terrain's yields plus the wonder's own. No unit can enter it
+  (the engine's `CanEnter`), so no unit can improve it or change its terrain, and no player starts on it
+  (`StartTileAllowed`). Global warming leaves it as it is. Anything built on it, pollution included, is taken off
+  again, and so is any special resource or goody hut the rule set puts there. On the Earth's maps, none stands on or
+  beside a square the map fixes for a player to start on. A unit the rules put straight onto a square (a barbarian
+  landing, say) isn't asked, but can still leave it.
 - **Discovering one** means seeing its square for the first time.
   - The first time you're the first to discover a wonder, every one of your cities gets one more happy citizen for
     good, including cities you found later.

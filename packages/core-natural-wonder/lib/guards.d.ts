@@ -22,13 +22,17 @@ export type AndRule<A extends unknown[]> = new (
 ) => unknown;
 /**
  * The rule refusing a unit the square of a natural wonder: whatever moves it there (a step, a landing, a route that
- *  ends there) asks the engine's entry rule, given the unit, the square it is on and the square it would enter.
+ *  ends there) asks the engine's entry rule (`CanEnter`), given the unit, the square it would enter and the square it
+ *  is on.
  */
 export declare const entryGuard: <A extends [unknown, Tile, Tile]>(
   Rule: AndRule<A>,
   terrainFeatures: TerrainFeatureRegistry
 ) => unknown;
-/** The rule refusing a player a start on the square of a natural wonder, given the square the picker considers. */
+/**
+ * The rule refusing a player a start on the square of a natural wonder, given the square the picker considers
+ *  (`StartTileAllowed`).
+ */
 export declare const seatGuard: <A extends [Tile, ...unknown[]]>(
   Rule: AndRule<A>,
   terrainFeatures: TerrainFeatureRegistry

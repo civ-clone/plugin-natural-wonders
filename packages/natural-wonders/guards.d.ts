@@ -1,10 +1,8 @@
 import { Guards } from '@civ-clone/core-natural-wonder/register';
 /**
- * The engine's rules that keep units off a natural wonder's square and players from starting on one, once the engine
- *  has them: until then, none.
- *
- * TODO: the engine's entry rule (asked with "and" whether a unit may enter a square) and its start rule (asked with
- *  "and" whether a player may start on one), once published.
+ * The engine's rules that keep units off a natural wonder's square and players from starting on one, each asked with
+ *  "and": `CanEnter`, by every move, capture, landing and route, and `StartTileAllowed`, by every rule set's start
+ *  picker. Each is registered as the class itself, as the engine asks.
  */
 export declare const guards: Guards;
 export default guards;

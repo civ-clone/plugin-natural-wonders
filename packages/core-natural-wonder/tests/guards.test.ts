@@ -14,7 +14,8 @@ import Effect from '@civ-clone/core-rule/Effect';
 import Game from '@civ-clone/core-game/Game';
 import Grassland from '@civ-clone/base-terrain-grassland/Grassland';
 import NaturalWonder from '../NaturalWonder';
-import Rule from '@civ-clone/core-rule/Rule';
+import CanEnter from '@civ-clone/core-unit/Rules/CanEnter';
+import CanStart from '@civ-clone/core-world-generator/Rules/StartTileAllowed';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import Tile from '@civ-clone/core-world/Tile';
 import WarmedTerrain from '@civ-clone/base-global-warming/Rules/WarmedTerrain';
@@ -23,10 +24,6 @@ import { expect } from 'chai';
 class TestPeak extends NaturalWonder {}
 class TestPollution extends TileImprovement {}
 class Gold extends TerrainFeature {}
-
-// Stand-ins for the engine's rules, each asked with "and", as the guards expect.
-class CanEnter extends Rule<[unknown, Tile, Tile], boolean> {}
-class CanStart extends Rule<[Tile], boolean> {}
 
 const setUp = async (before: (game: Game) => void = () => {}) => {
   const game = new Game();
@@ -70,13 +67,34 @@ describe('natural wonder guards', (): void => {
     const { game, world } = await setUp();
 
     expect(
-      and(game.rules.process(CanEnter, null, world.get(3, 3), world.get(4, 3)))
+      and(
+        game.rules.process(
+          CanEnter,
+          null as never,
+          world.get(4, 3),
+          world.get(3, 3)
+        )
+      )
     ).false;
     expect(
-      and(game.rules.process(CanEnter, null, world.get(4, 3), world.get(3, 3)))
+      and(
+        game.rules.process(
+          CanEnter,
+          null as never,
+          world.get(3, 3),
+          world.get(4, 3)
+        )
+      )
     ).true;
     expect(
-      and(game.rules.process(CanEnter, null, world.get(3, 3), world.get(3, 4)))
+      and(
+        game.rules.process(
+          CanEnter,
+          null as never,
+          world.get(3, 4),
+          world.get(3, 3)
+        )
+      )
     ).true;
   });
 

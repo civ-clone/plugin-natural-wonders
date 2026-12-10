@@ -21,11 +21,15 @@ const isWonderSquare = (terrainFeatures) => (tile) => (0, naturalWonderOn_1.defa
 exports.isWonderSquare = isWonderSquare;
 /**
  * The rule refusing a unit the square of a natural wonder: whatever moves it there (a step, a landing, a route that
- *  ends there) asks the engine's entry rule, given the unit, the square it is on and the square it would enter.
+ *  ends there) asks the engine's entry rule (`CanEnter`), given the unit, the square it would enter and the square it
+ *  is on.
  */
-const entryGuard = (Rule, terrainFeatures) => new Rule('core-natural-wonder:unit/enter/not-a-wonder', new Criterion_1.default((unit, from, to) => (0, exports.isWonderSquare)(terrainFeatures)(to)), new Effect_1.default(() => false));
+const entryGuard = (Rule, terrainFeatures) => new Rule('core-natural-wonder:unit/enter/not-a-wonder', new Criterion_1.default((...[, to]) => (0, exports.isWonderSquare)(terrainFeatures)(to)), new Effect_1.default(() => false));
 exports.entryGuard = entryGuard;
-/** The rule refusing a player a start on the square of a natural wonder, given the square the picker considers. */
+/**
+ * The rule refusing a player a start on the square of a natural wonder, given the square the picker considers
+ *  (`StartTileAllowed`).
+ */
 const seatGuard = (Rule, terrainFeatures) => new Rule('core-natural-wonder:player/start/not-a-wonder', new Criterion_1.default((...[tile]) => (0, exports.isWonderSquare)(terrainFeatures)(tile)), new Effect_1.default(() => false));
 exports.seatGuard = seatGuard;
 /**
