@@ -7,14 +7,15 @@ When you tick the add-on in New Game's Rules section, for any set, the world get
 
 - **Placed once the land is made** (`Shaped`), before anyone starts. On a random world there are between 2 and 7,
   depending on how much land there is, as in Civilization V, each on a square that suits it and well apart. On the
-  Earth's maps each one will stand at its real place, from its latitude and longitude. Until the engine can find the
-  square at a latitude and longitude (`lib/realPlaces.ts` is a stub), they're placed there at random too. Placement
-  uses the game's random numbers, so a seeded game places them the same way every time.
+  Earth's maps every one stands at its real place, from its latitude and longitude (the engine's `EarthLocation`
+  rules): the square there, or the nearest within 3 steps that suits it, land for a mountain and the sea off a coast
+  for a reef or an island volcano (or the open sea where there's no coast that near). One with no such square is left
+  out. Placement uses the game's random numbers, so a seeded game places them the same way every time.
 - **Each one is a square a city can work.** It gives its terrain's yields plus the wonder's own. No unit can enter it
   (the engine's `CanEnter`), so no unit can improve it or change its terrain, and no player starts on it
   (`StartTileAllowed`). Global warming leaves it as it is. Anything built on it, pollution included, is taken off
   again, and so is any special resource or goody hut the rule set puts there. On the Earth's maps, none stands on or
-  beside a square the map fixes for a player to start on. A unit the rules put straight onto a square (a barbarian
+  beside a square the map fixes for a player to start on (`EarthStartSquares`, answered for each set's Earth). A unit the rules put straight onto a square (a barbarian
   landing, say) isn't asked, but can still leave it.
 - **Discovering one** means seeing its square for the first time.
   - The first time you're the first to discover a wonder, every one of your cities gets one more happy citizen for
@@ -43,12 +44,14 @@ when Religion (civ-clone/plugin-religion) is ticked too.
 
 ## Packages
 
-| Package                                                                    | What it is                                                                                                     |
-| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| [`@civ-clone/core-natural-wonder`](packages/core-natural-wonder)           | `NaturalWonder`, the candidates, placement, the guards and discoveries.                                        |
-| `@civ-clone/base-natural-wonder-*`                                         | One package per wonder: its class, the terrain it stands on, its yields and where it really is.                |
-| [`@civ-clone/natural-wonders`](packages/natural-wonders)                   | The add-on: the six wonders and the discovery bonus.                                                           |
-| [`@civ-clone/natural-wonders-religion`](packages/natural-wonders-religion) | Mount Sinai, Mount Kailash and Sri Pada, and Mount Fuji's and Uluru's faith, when Religion is in the game too. |
+| Package                                                                        | What it is                                                                                                     |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| [`@civ-clone/core-natural-wonder`](packages/core-natural-wonder)               | `NaturalWonder`, the candidates, placement, the guards and discoveries.                                        |
+| `@civ-clone/base-natural-wonder-*`                                             | One package per wonder: its class, the terrain it stands on, its yields and where it really is.                |
+| [`@civ-clone/natural-wonders`](packages/natural-wonders)                       | The add-on: the six wonders and the discovery bonus.                                                           |
+| [`@civ-clone/natural-wonders-religion`](packages/natural-wonders-religion)     | Mount Sinai, Mount Kailash and Sri Pada, and Mount Fuji's and Uluru's faith, when Religion is in the game too. |
+| [`@civ-clone/natural-wonders-civ1-earth`](packages/natural-wonders-civ1-earth) | The start squares of Civilization's Earths, square and hexagonal, which no wonder stands on or beside.         |
+| [`@civ-clone/natural-wonders-civ2-earth`](packages/natural-wonders-civ2-earth) | The start squares of Civilization II's Earth, likewise.                                                        |
 
 The engine packages it builds on are peer dependencies, so a game has one copy of each.
 
@@ -70,7 +73,7 @@ node integration/run.js ../web-renderer ../plugin-religion
 The run installs the packages the way any installed plugin is found, then plays four-player games: unticked and ticked;
 both add-ons on the Earth; every map of the Earth; and every set the add-on is offered for. It checks:
 
-- where the wonders are and what their squares give;
+- where the wonders are and what their squares give, and on the Earth that each is at its real place;
 - that no unit or city is ever on a wonder's square;
 - the discoveries;
 - that a save loads again;
