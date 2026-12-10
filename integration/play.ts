@@ -26,6 +26,7 @@ import { earthKey } from '@civ-clone/core-natural-wonder/lib/earth';
 import { earthStartTiles as worldCivilizationsStarts } from '@civ-clone/civ1-world-civilizations/EarthStartTiles';
 import { naturalWonderDiscoveries } from '@civ-clone/core-natural-wonder/Discovery';
 import { DISCOVERED_EVENT } from '@civ-clone/natural-wonders/registerDiscovery';
+import { happinessBonuses } from '@civ-clone/natural-wonders/HappinessBonus';
 
 const [scenario, file] = process.argv.slice(2) as [string, string],
   // `end`: to the game's own end, its turn limit or a win.
@@ -197,18 +198,48 @@ const discoveriesTold: {
   player: string;
   first: boolean;
   turn: number;
+  bonus: string;
   gold: number;
 }[] = [];
 
-engine.on(DISCOVERED_EVENT, (discovery: any, gold: number): void => {
+engine.on(DISCOVERED_EVENT, (discovery: any, bonus: any): void => {
   discoveriesTold.push({
     wonder: typeNameOf(discovery.wonder().constructor as never),
     player: String(discovery.player().id()),
     first: discovery.first(),
     turn: discovery.turn(),
-    gold,
+    bonus: bonus.bonus,
+    gold: bonus.gold ?? 0,
   });
 });
+
+// The players who have had their happiness for a first discovery, as saved, and whether each of their cities has it.
+const happiness = (): {
+  player: string;
+  wonder: string;
+  turn: number;
+  citiesWithout: number;
+}[] =>
+  defaultGame
+    .extension(happinessBonuses)
+    .entries()
+    .map((bonus) => ({
+      player: String(bonus.player().id()),
+      wonder: typeNameOf(bonus.wonder().constructor as never),
+      turn: bonus.turn(),
+      citiesWithout: (
+        defaultGame.cities.getByPlayer(bonus.player()) as any[]
+      ).filter(
+        (city) =>
+          !city
+            .yields()
+            .some(
+              (cityYield: any) =>
+                typeNameOf(cityYield.constructor as never) === 'Happiness' &&
+                cityYield.value() > 0
+            )
+      ).length,
+    }));
 
 // The discoveries the game holds (`naturalWonderDiscoveries`), as saved.
 const discoveries = (): {
@@ -609,6 +640,7 @@ new Game(
       gameOver,
       discoveries: discoveries(),
       discoveriesTold,
+      happiness: happiness(),
       gold: gold(),
       addOns: written.addOns ?? null,
       also: written.also ?? null,
@@ -653,6 +685,7 @@ new Game(
     yieldsAtLoad = squareYields(),
     turnsAtLoad = turns(),
     discoveriesAtLoad = discoveries(),
+    happinessAtLoad = happiness(),
     // Each discovery's wonder, restored, is the wonder on the map: not a copy of it.
     discoveredOnMap = defaultGame
       .extension(naturalWonderDiscoveries)
@@ -671,6 +704,8 @@ new Game(
     later: wonderSquares(),
     discoveriesAtLoad,
     discoveredOnMap,
+    happinessAtLoad,
+    happiness: happiness(),
     discoveries: discoveries(),
     discoveriesTold,
     workerErrors: workerErrors(),

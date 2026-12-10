@@ -95,8 +95,10 @@ const placed = (wonders) =>
   wonders.map(({ wonder, x, y }) => `${wonder} ${x},${y}`).sort();
 
 // What's wrong with a game's discoveries: a barbarian's, a second of the same wonder by the same player, a wonder
-//  with other than one first finder, a later finder before the first, or a discovery told otherwise than it is held.
-const discoveryProblems = (report, told = report.discoveriesTold) => {
+//  with other than one first finder, a later finder before the first, a discovery told otherwise than it is held, or
+//  a bonus other than Dom's rule gives: happiness for a player's first first discovery, then 250 gold for being first
+//  again and 100 for being later. `had` is who had their happiness before `told` began (as a save was loaded).
+const discoveryProblems = (report, told = report.discoveriesTold, had = []) => {
   const problems = [],
     { discoveries } = report,
     seen = new Set();
@@ -124,7 +126,9 @@ const discoveryProblems = (report, told = report.discoveriesTold) => {
     }
   });
 
-  told.forEach(({ wonder, player, first, gold }) => {
+  const happy = new Set(had);
+
+  told.forEach(({ wonder, player, first, bonus, gold }) => {
     const held = discoveries.find(
       (discovery) => discovery.wonder === wonder && discovery.player === player
     );
@@ -135,10 +139,46 @@ const discoveryProblems = (report, told = report.discoveriesTold) => {
       );
     }
 
-    if (gold !== (first ? FIRST_FINDER_GOLD : LATER_FINDER_GOLD)) {
-      problems.push(`${player} gained ${gold} gold for ${wonder}`);
+    const expected =
+      first && !happy.has(player)
+        ? 'happiness'
+        : `${first ? FIRST_FINDER_GOLD : LATER_FINDER_GOLD} gold`;
+
+    if (first) {
+      happy.add(player);
+    }
+
+    if ((bonus === 'happiness' ? 'happiness' : `${gold} gold`) !== expected) {
+      problems.push(
+        `${player} gained ${
+          bonus === 'happiness' ? 'happiness' : `${gold} gold`
+        } for ${wonder}, not ${expected}`
+      );
     }
   });
+
+  // Each player first to discover a wonder has had their happiness, once, and every city of theirs has it.
+  const firstFinders = [
+    ...new Set(
+      discoveries.filter(({ first }) => first).map(({ player }) => player)
+    ),
+  ].sort();
+
+  if (report.happiness !== undefined) {
+    const bonused = report.happiness.map(({ player }) => player).sort();
+
+    if (JSON.stringify(bonused) !== JSON.stringify(firstFinders)) {
+      problems.push(
+        `happiness for ${bonused}, but first finders ${firstFinders}`
+      );
+    }
+
+    report.happiness
+      .filter(({ citiesWithout }) => citiesWithout > 0)
+      .forEach(({ player, citiesWithout }) =>
+        problems.push(`${citiesWithout} of ${player}'s cities aren't happier`)
+      );
+  }
 
   return problems;
 };
@@ -148,6 +188,9 @@ const crowded = (wonders) =>
   wonders
     .filter(({ others }) => others.length > 0)
     .map(({ wonder, others }) => `${wonder}: ${others}`);
+
+// A happiness bonus as saved: not how many cities have it now.
+const withoutCities = ({ player, wonder, turn }) => ({ player, wonder, turn });
 
 const trespassOf = ({ trespass }) => [
   ...trespass.atStart,
@@ -310,37 +353,65 @@ module.exports = (play, directory, packagesCheck) => {
       [true, true, true],
     ],
     [
-      'players discover wonders, and gain gold for it',
+      'players discover wonders: a first finder’s cities are happier, and other discoveries bring gold',
       [
         ticked.discoveries.length > 0,
         ticked.discoveriesTold.length === ticked.discoveries.length,
+        games.some(({ happiness }) => happiness.length > 0),
+        games.some(({ discoveriesTold }) =>
+          discoveriesTold.some(({ bonus }) => bonus === 'gold')
+        ),
       ],
-      [true, true],
+      [true, true, true, true],
     ],
     [
-      'each wonder is discovered once by each player, first by one, never by the barbarians, and each told as held',
+      'each wonder is discovered once by each player, first by one, never by the barbarians; each told as held, with its bonus: happiness once a player, for their first first find, in all their cities, gold for the rest',
       games.flatMap((report) => discoveryProblems(report)),
       [],
     ],
     [
       'its save names the add-on and holds the discoveries',
-      [ticked.addOns, ticked.inManifest !== null, ticked.saved],
-      [['natural-wonders'], true, ['core-natural-wonder:discoveries']],
+      [ticked.addOns, ticked.inManifest !== null, [...ticked.saved].sort()],
+      [
+        ['natural-wonders'],
+        true,
+        [
+          'core-natural-wonder:discoveries',
+          ...(ticked.happiness.length > 0
+            ? ['natural-wonders:happiness-bonuses']
+            : []),
+        ].sort(),
+      ],
     ],
     ['a save made with it loads with it', loaded.failure, null],
     [
-      'with its wonders, their yields and the discoveries as they were',
-      [placed(loaded.atLoad), loaded.yieldsAtLoad, loaded.discoveriesAtLoad],
-      [placed(ticked.atEnd), ticked.yieldsAtEnd, ticked.discoveries],
+      'with its wonders, their yields, the discoveries and who has had their happiness as they were',
+      [
+        placed(loaded.atLoad),
+        loaded.yieldsAtLoad,
+        loaded.discoveriesAtLoad,
+        loaded.happinessAtLoad.map(withoutCities),
+      ],
+      [
+        placed(ticked.atEnd),
+        ticked.yieldsAtEnd,
+        ticked.discoveries,
+        ticked.happiness.map(withoutCities),
+      ],
     ],
     [
-      'and plays on for five turns: the same wonders, nobody discovering one twice, and nothing told again',
+      'and plays on for five turns: the same wonders, nobody discovering one twice or having happiness twice, and nothing told again',
       [
         loaded.playedOn,
         loaded.discoveredOnMap,
         placed(loaded.later),
         loaded.discoveries.slice(0, ticked.discoveries.length),
-        discoveryProblems(loaded, []),
+        discoveryProblems(
+          loaded,
+          loaded.discoveriesTold,
+          ticked.happiness.map(({ player }) => player)
+        ),
+        loaded.happiness.slice(0, ticked.happiness.length).map(withoutCities),
         loaded.discoveriesTold.filter(({ wonder, player }) =>
           ticked.discoveries.some(
             (discovery) =>
@@ -348,7 +419,15 @@ module.exports = (play, directory, packagesCheck) => {
           )
         ),
       ],
-      [true, true, placed(ticked.atEnd), ticked.discoveries, [], []],
+      [
+        true,
+        true,
+        placed(ticked.atEnd),
+        ticked.discoveries,
+        [],
+        ticked.happiness.map(withoutCities),
+        [],
+      ],
     ],
     [
       'a save made with it is refused without it',

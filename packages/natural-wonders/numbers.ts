@@ -1,16 +1,19 @@
-// What discovering a natural wonder brings, as Civilization V (Brave New World) gives it, where these rules have it.
+// What discovering a natural wonder brings: Dom's rules, after Civilization V (Brave New World).
 //
-// Civilization V gives every player who discovers a natural wonder, first or not, 1 Happiness for good
+// In Civilization V, every player who discovers a natural wonder, first or not, gains 1 Happiness for good
 //  (`HAPPINESS_PER_NATURAL_WONDER` in its `GlobalDefines.xml`, counted by `CvPlayer::GetHappinessFromNaturalWonders`).
-//  A first finder's gold is a wonder's own (`FirstFinderGold` in `CIV5Features.xml`): none of these wonders has any;
-//  only El Dorado does. The only gold for discovering one is Spain's trait (`TRAIT_SEVEN_CITIES`): 250 to the first
-//  finder, 100 to a later one.
+//  A first finder's gold is a wonder's own (`FirstFinderGold` in `CIV5Features.xml`), which none of these wonders has.
+//  The only gold for discovering one is Spain's trait (`TRAIT_SEVEN_CITIES`): 250 to the first finder, 100 to a
+//  later one.
 //
-// These rules have no happiness a player holds, so a discovery brings gold instead, Spain's numbers for everyone: a
-//  choice to be made, not Civilization V's.
+// Here, the first time a player is the first to discover a wonder, every city of theirs is happier for good, those
+//  founded later too. Every other discovery brings gold, Spain's numbers for everyone.
 
-/** The gold the first player to discover a natural wonder gains. */
+/** The citizens made happy in each city of a player who was first to discover a natural wonder, once per player. */
+export const FIRST_FINDER_HAPPINESS = 1;
+
+/** The gold a player gains for being the first to discover a natural wonder, once they've had their happiness. */
 export const FIRST_FINDER_GOLD = 250;
 
-/** The gold each later player to discover a natural wonder gains. */
+/** The gold a player gains for discovering a natural wonder someone else discovered first. */
 export const LATER_FINDER_GOLD = 100;

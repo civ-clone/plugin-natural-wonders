@@ -11,8 +11,13 @@ When you tick the add-on in New Game's Rules section, for any set, the world get
   them the same way every time.
 - **Each one is a square a city can work.** It gives its terrain's yields plus the wonder's own. No unit can enter it,
   so no unit can improve it or change its terrain. No player starts on it, and global warming leaves it as it is.
-- **Discovering one** (seeing its square for the first time) gives you gold: 250 if you're the first to find it, 100
-  if not. The barbarians discover nothing. Who has discovered what is saved with the game.
+- **Discovering one** means seeing its square for the first time.
+  - The first time you're the first to discover a wonder, every one of your cities gets one more happy citizen for
+    good, including cities you found later.
+  - After that, being first again gives you 250 gold.
+  - Discovering a wonder someone else found first gives you 100 gold.
+  - The barbarians discover nothing.
+  - Who discovered each wonder, who was first, and who has had the happiness are all saved with the game.
 
 | Wonder             | Its square gives                     | Civilization V (Brave New World)        |
 | ------------------ | ------------------------------------ | --------------------------------------- |
