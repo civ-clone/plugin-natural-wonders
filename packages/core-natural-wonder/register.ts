@@ -1,9 +1,11 @@
 import {
   AndRule,
   entryGuard,
+  goodyHutGuard,
   improvementGuard,
   seatGuard,
   warmingGuard,
+  worldBuiltGuard,
 } from './lib/guards';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Description from '@civ-clone/core-rule/Description';
@@ -61,6 +63,8 @@ export const registerNaturalWonders = (
     ),
     warmingGuard(game.terrainFeatures),
     improvementGuard(game.terrainFeatures, game.rules),
+    goodyHutGuard(game.terrainFeatures),
+    worldBuiltGuard(game.terrainFeatures, game.goodyHuts),
     // A player who sees a wonder's square for the first time discovers it (`discover`).
     new VisibilityChanged(
       'core-natural-wonder:player/visibility-changed/discover',

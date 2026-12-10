@@ -1,5 +1,9 @@
 import Built from '@civ-clone/core-tile-improvement/Rules/Built';
 import Criterion from '@civ-clone/core-rule/Criterion';
+import GoodyHutRegistry from '@civ-clone/core-goody-hut/GoodyHutRegistry';
+import World from '@civ-clone/core-world/World';
+import WorldBuilt from '@civ-clone/core-world/Rules/Built';
+import Distribution from '@civ-clone/core-goody-hut/Rules/Distribution';
 import Effect from '@civ-clone/core-rule/Effect';
 import High from '@civ-clone/core-rule/Priorities/High';
 import Low from '@civ-clone/core-rule/Priorities/Low';
@@ -96,4 +100,50 @@ export const improvementGuard = (
     new Effect((tile: Tile, tileImprovement: TileImprovement): void => {
       rules.process(Removed, tile, tileImprovement);
     })
+  );
+
+/** No goody hut is put on a natural wonder's square: one a unit could never reach to take. */
+export const goodyHutGuard = (
+  terrainFeatures: TerrainFeatureRegistry
+): Distribution =>
+  new Distribution(
+    'core-natural-wonder:goody-hut/distribution/not-on-a-wonder',
+    new Criterion(
+      (tile: Tile): boolean => !isWonderSquare(terrainFeatures)(tile)
+    )
+  );
+
+/**
+ * Nothing the rule set puts on the world once it's built stays on a natural wonder's square: a special resource or a
+ *  goody hut placed without asking (civ1's patterned ones) is taken off again. After the rule set's own world `Built`
+ *  rules (`Low`), so that they have placed theirs.
+ */
+export const worldBuiltGuard = (
+  terrainFeatures: TerrainFeatureRegistry,
+  goodyHuts: GoodyHutRegistry
+): WorldBuilt =>
+  new WorldBuilt(
+    'core-natural-wonder:world/built/nothing-on-a-wonder',
+    new Low(),
+    new Effect((world: World): void =>
+      world.entries().forEach((tile: Tile): void => {
+        const wonder = naturalWonderOn(tile, terrainFeatures);
+
+        if (wonder === null) {
+          return;
+        }
+
+        terrainFeatures.unregister(
+          ...terrainFeatures
+            .getByTerrain(tile.terrain())
+            .filter((feature) => feature !== wonder)
+        );
+
+        const hut = goodyHuts.getByTile(tile);
+
+        if (hut !== null) {
+          goodyHuts.unregister(hut);
+        }
+      })
+    )
   );

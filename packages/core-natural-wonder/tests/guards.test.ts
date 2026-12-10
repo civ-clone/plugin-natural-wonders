@@ -2,6 +2,11 @@ import { registerNaturalWonder, registerNaturalWonders } from '../register';
 import { SOMEWHERE, buildWorld, island, placedAt } from './lib/world';
 import Built from '@civ-clone/core-tile-improvement/Rules/Built';
 import Criterion from '@civ-clone/core-rule/Criterion';
+import GoodyHut from '@civ-clone/core-goody-hut/GoodyHut';
+import TerrainFeature from '@civ-clone/core-terrain-feature/TerrainFeature';
+import World from '@civ-clone/core-world/World';
+import WorldBuilt from '@civ-clone/core-world/Rules/Built';
+import Distribution from '@civ-clone/core-goody-hut/Rules/Distribution';
 import Removed from '@civ-clone/core-tile-improvement/Rules/Removed';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import Desert from '@civ-clone/base-terrain-desert/Desert';
@@ -17,13 +22,16 @@ import { expect } from 'chai';
 
 class TestPeak extends NaturalWonder {}
 class TestPollution extends TileImprovement {}
+class Gold extends TerrainFeature {}
 
 // Stand-ins for the engine's rules, each asked with "and", as the guards expect.
 class CanEnter extends Rule<[unknown, Tile, Tile], boolean> {}
 class CanStart extends Rule<[Tile], boolean> {}
 
-const setUp = async () => {
+const setUp = async (before: (game: Game) => void = () => {}) => {
   const game = new Game();
+
+  before(game);
 
   registerNaturalWonders(game, { entry: CanEnter, seat: CanStart });
   registerNaturalWonder(
@@ -112,5 +120,44 @@ describe('natural wonder guards', (): void => {
     expect(game.tileImprovements.getByTile(world.get(4, 3))).eql([]);
     expect(game.tileImprovements.getByTile(world.get(3, 3))).eql([beside]);
     expect(removed).eql([onWonder]);
+  });
+
+  it('puts no goody hut on a wonder square, and leaves other squares to the rule set', async (): Promise<void> => {
+    const { game, world } = await setUp(),
+      allowed = (tile: Tile): boolean =>
+        game.rules.get(Distribution).every((rule) => rule.validate(tile));
+
+    expect([allowed(world.get(4, 3)), allowed(world.get(3, 3))]).eql([
+      false,
+      true,
+    ]);
+  });
+
+  it('takes off a special resource or goody hut the rule set puts on a wonder square once the world is built', async (): Promise<void> => {
+    // A rule set that, once the world is built, puts gold and a hut on every square without asking (civ1's patterned
+    //  ones), registered before the natural wonders, as a rule set's are.
+    const { game, world } = await setUp((game) =>
+        game.rules.register(
+          new WorldBuilt(
+            new Effect((world: World): void =>
+              world.entries().forEach((tile) => {
+                game.terrainFeatures.register(new Gold(tile.terrain()));
+                game.goodyHuts.register(new GoodyHut(tile, game.rules));
+              })
+            )
+          )
+        )
+      ),
+      on = (tile: Tile): string[] => [
+        ...game.terrainFeatures
+          .getByTerrain(tile.terrain())
+          .map((feature) => feature.constructor.name),
+        ...(game.goodyHuts.getByTile(tile) === null ? [] : ['GoodyHut']),
+      ];
+
+    expect([on(world.get(4, 3)), on(world.get(3, 3))]).eql([
+      ['TestPeak'],
+      ['Gold', 'GoodyHut'],
+    ]);
   });
 });

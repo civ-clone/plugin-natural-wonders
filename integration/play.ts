@@ -124,11 +124,17 @@ const wonderSquares = (): {
         ).map((improvement: any) =>
           typeNameOf(improvement.constructor as never)
         ),
-        // Anything else on the square: a special resource, a river. There should be nothing.
-        others: defaultGame.terrainFeatures
-          .getByTerrain(feature.terrain())
-          .filter((other: any) => other !== feature)
-          .map((other: any) => typeNameOf(other.constructor as never)),
+        // Anything else on the square: a special resource, a river, a goody hut. There should be nothing.
+        others: [
+          ...defaultGame.terrainFeatures
+            .getByTerrain(feature.terrain())
+            .filter((other: any) => other !== feature)
+            .map((other: any) => typeNameOf(other.constructor as never)),
+          ...(tile !== undefined &&
+          defaultGame.goodyHuts.getByTile(tile) !== null
+            ? ['GoodyHut']
+            : []),
+        ],
       };
     })
     .sort((a, b) => a.wonder.localeCompare(b.wonder));

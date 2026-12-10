@@ -170,7 +170,7 @@ describe('the discovery bonus', (): void => {
 });
 
 describe('the happiness record', (): void => {
-  it('is a class the game knows, so a save holding one loads', (): void => {
+  it('is registered as a class the game knows, as a save needs (the integration loads one)', (): void => {
     const game = new Game();
 
     registerDiscovery(game);

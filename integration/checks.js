@@ -310,7 +310,7 @@ module.exports = (play, directory, packagesCheck) => {
       [0, false],
     ],
     [
-      'each square gives its terrain’s yields and at least the wonder’s',
+      'each square gives at least the wonder’s yields',
       Object.entries(ticked.atStart.yields)
         .filter(([wonder, yields]) =>
           WONDER_YIELDS[wonder].some(
@@ -339,7 +339,7 @@ module.exports = (play, directory, packagesCheck) => {
       [],
     ],
     [
-      'no tile improvement, pollution included, is ever on a wonder’s square',
+      'no tile improvement, pollution included, is on a wonder’s square at the start or the end',
       games.flatMap((report) =>
         [...report.atStart.wonders, ...report.atEnd]
           .filter(({ improvements }) => improvements.length > 0)

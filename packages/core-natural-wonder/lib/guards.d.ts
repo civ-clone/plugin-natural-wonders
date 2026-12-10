@@ -1,5 +1,8 @@
 import Built from '@civ-clone/core-tile-improvement/Rules/Built';
 import Criterion from '@civ-clone/core-rule/Criterion';
+import GoodyHutRegistry from '@civ-clone/core-goody-hut/GoodyHutRegistry';
+import WorldBuilt from '@civ-clone/core-world/Rules/Built';
+import Distribution from '@civ-clone/core-goody-hut/Rules/Distribution';
 import Effect from '@civ-clone/core-rule/Effect';
 import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import TerrainFeatureRegistry from '@civ-clone/core-terrain-feature/TerrainFeatureRegistry';
@@ -46,3 +49,16 @@ export declare const improvementGuard: (
   terrainFeatures: TerrainFeatureRegistry,
   rules: RuleRegistry
 ) => Built;
+/** No goody hut is put on a natural wonder's square: one a unit could never reach to take. */
+export declare const goodyHutGuard: (
+  terrainFeatures: TerrainFeatureRegistry
+) => Distribution;
+/**
+ * Nothing the rule set puts on the world once it's built stays on a natural wonder's square: a special resource or a
+ *  goody hut placed without asking (civ1's patterned ones) is taken off again. After the rule set's own world `Built`
+ *  rules (`Low`), so that they have placed theirs.
+ */
+export declare const worldBuiltGuard: (
+  terrainFeatures: TerrainFeatureRegistry,
+  goodyHuts: GoodyHutRegistry
+) => WorldBuilt;

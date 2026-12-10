@@ -92,7 +92,8 @@ const shuffled = (items, randomNumberGenerator) => {
  * Gives `world` its natural wonders from `candidates`, and says where each went.
  *
  * Where the world's map puts real places (`squareAt`, a map of the Earth), each candidate goes to the square at its
- *  real place, if the map has one there for it, and no other is placed: the Earth is the real one. Elsewhere,
+ *  real place, if the map has one there for it that doesn't cut its land or sea in two (`keepsNeighboursJoined`), and
+ *  no other is placed: the Earth is the real one. Elsewhere,
  *  `wonderCount` of them, chosen at random, each on a square it fits (`fits`), at random, at least `WONDER_DISTANCE`
  *  from the others. A candidate no square fits is passed over for the next. Every choice is `randomNumberGenerator`'s,
  *  so a world made from the same seed has the same wonders in the same places.
@@ -109,6 +110,7 @@ const placeNaturalWonders = ({ world, candidates, terrainFeatures, rules, random
     if (located.length > 0) {
         located.forEach(([candidate, tile]) => {
             if (clearOfStarts(tile) &&
+                (0, exports.keepsNeighboursJoined)(tile) &&
                 (0, naturalWonderOn_1.default)(tile, terrainFeatures) === null &&
                 (0, exports.putOn)(candidate, tile, terrainFeatures, rules)) {
                 placed.push({ Wonder: candidate.Wonder, tile });

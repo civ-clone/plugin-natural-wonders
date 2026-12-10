@@ -3,9 +3,11 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.improvementGuard = exports.warmingGuard = exports.seatGuard = exports.entryGuard = exports.isWonderSquare = void 0;
+exports.worldBuiltGuard = exports.goodyHutGuard = exports.improvementGuard = exports.warmingGuard = exports.seatGuard = exports.entryGuard = exports.isWonderSquare = void 0;
 const Built_1 = __importDefault(require("@civ-clone/core-tile-improvement/Rules/Built"));
 const Criterion_1 = __importDefault(require("@civ-clone/core-rule/Criterion"));
+const Built_2 = __importDefault(require("@civ-clone/core-world/Rules/Built"));
+const Distribution_1 = __importDefault(require("@civ-clone/core-goody-hut/Rules/Distribution"));
 const Effect_1 = __importDefault(require("@civ-clone/core-rule/Effect"));
 const High_1 = __importDefault(require("@civ-clone/core-rule/Priorities/High"));
 const Low_1 = __importDefault(require("@civ-clone/core-rule/Priorities/Low"));
@@ -41,4 +43,26 @@ const improvementGuard = (terrainFeatures, rules) => new Built_1.default('core-n
     rules.process(Removed_1.default, tile, tileImprovement);
 }));
 exports.improvementGuard = improvementGuard;
+/** No goody hut is put on a natural wonder's square: one a unit could never reach to take. */
+const goodyHutGuard = (terrainFeatures) => new Distribution_1.default('core-natural-wonder:goody-hut/distribution/not-on-a-wonder', new Criterion_1.default((tile) => !(0, exports.isWonderSquare)(terrainFeatures)(tile)));
+exports.goodyHutGuard = goodyHutGuard;
+/**
+ * Nothing the rule set puts on the world once it's built stays on a natural wonder's square: a special resource or a
+ *  goody hut placed without asking (civ1's patterned ones) is taken off again. After the rule set's own world `Built`
+ *  rules (`Low`), so that they have placed theirs.
+ */
+const worldBuiltGuard = (terrainFeatures, goodyHuts) => new Built_2.default('core-natural-wonder:world/built/nothing-on-a-wonder', new Low_1.default(), new Effect_1.default((world) => world.entries().forEach((tile) => {
+    const wonder = (0, naturalWonderOn_1.default)(tile, terrainFeatures);
+    if (wonder === null) {
+        return;
+    }
+    terrainFeatures.unregister(...terrainFeatures
+        .getByTerrain(tile.terrain())
+        .filter((feature) => feature !== wonder));
+    const hut = goodyHuts.getByTile(tile);
+    if (hut !== null) {
+        goodyHuts.unregister(hut);
+    }
+})));
+exports.worldBuiltGuard = worldBuiltGuard;
 //# sourceMappingURL=guards.js.map

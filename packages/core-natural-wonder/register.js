@@ -33,7 +33,7 @@ const registerNaturalWonders = (game, guards = {}) => {
             rules: game.rules,
             randomNumberGenerator: game.rng,
         });
-    })), (0, guards_1.warmingGuard)(game.terrainFeatures), (0, guards_1.improvementGuard)(game.terrainFeatures, game.rules), 
+    })), (0, guards_1.warmingGuard)(game.terrainFeatures), (0, guards_1.improvementGuard)(game.terrainFeatures, game.rules), (0, guards_1.goodyHutGuard)(game.terrainFeatures), (0, guards_1.worldBuiltGuard)(game.terrainFeatures, game.goodyHuts), 
     // A player who sees a wonder's square for the first time discovers it (`discover`).
     new VisibilityChanged_1.default('core-natural-wonder:player/visibility-changed/discover', new Effect_1.default((tile, player) => {
         (0, discover_1.default)(game, tile, player);

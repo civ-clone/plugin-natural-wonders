@@ -122,7 +122,8 @@ describe('placing natural wonders', (): void => {
   //  natural wonders placed on it by hand, with `squareAt` and `startSquares` for the world's map.
   const placedBy = async (
     squareAt: (world: World, place: RealPlace, kind: PlaceKind) => Tile | null,
-    starts: (world: World) => Tile[] = () => []
+    starts: (world: World) => Tile[] = () => [],
+    rows: string[] = island(9, 7)
   ) => {
     const game = new Game();
 
@@ -137,7 +138,7 @@ describe('placing natural wonders', (): void => {
       )
     );
 
-    const world = await buildWorld(game, island(9, 7));
+    const world = await buildWorld(game, rows);
 
     world
       .entries()
@@ -208,6 +209,27 @@ describe('placing natural wonders', (): void => {
     );
 
     expect(placed).eql(['TestReef 1,3']);
+  });
+
+  it('leaves out a wonder whose square at its real place would cut its land or sea in two', async (): Promise<void> => {
+    // A strait along the middle row: its square at 4,3 is the only water joining the sea to its west and east, while
+    //  the land square at 4,1 has land all round it to keep its neighbours joined.
+    const { placed } = await placedBy(
+      (world, place, kind) =>
+        kind === 'land' ? world.get(4, 1) : world.get(4, 3),
+      () => [],
+      [
+        'OOOOOOOOO',
+        'OGGGGGGGO',
+        'OGGGGGGGO',
+        'OOOOOOOOO',
+        'OGGGGGGGO',
+        'OGGGGGGGO',
+        'OOOOOOOOO',
+      ]
+    );
+
+    expect(placed).eql(['TestPeak 4,1']);
   });
 
   it('never puts a wonder on the other kind of square from its own', async (): Promise<void> => {
