@@ -7,7 +7,6 @@ import Trade from '@civ-clone/base-terrain-yield-trade/Trade';
 import Game from '@civ-clone/core-game/Game';
 import Krakatoa from './Krakatoa';
 import NaturalWonderCandidate from '@civ-clone/core-natural-wonder/Candidate';
-import earth from './earth';
 
 export { Krakatoa };
 
@@ -16,7 +15,7 @@ export const candidate: NaturalWonderCandidate = {
   Wonder: Krakatoa,
   sitsOn: [Ocean],
   coast: true,
-  earth,
+  at: { latitude: -6.1021, longitude: 105.423 },
 };
 
 /**

@@ -3,7 +3,6 @@ import {
   registerNaturalWonder,
   wonderYieldRules,
 } from '@civ-clone/core-natural-wonder/register';
-import { mountKailash, mountSinai, sriPada } from './earth';
 import Desert from '@civ-clone/base-terrain-desert/Desert';
 import Faith from '@civ-clone/base-yield-faith/Faith';
 import Food from '@civ-clone/base-terrain-yield-food/Food';
@@ -34,7 +33,8 @@ export const register = (game: Game): void => {
       Wonder: MountSinai,
       sitsOn: [Mountains, Hills, Desert],
       becomes: Mountains,
-      earth: mountSinai,
+      // Jebel Musa, in the south of the Sinai peninsula.
+      at: { latitude: 28.5394, longitude: 33.9753 },
     },
     [[Faith, 8]]
   );
@@ -45,7 +45,7 @@ export const register = (game: Game): void => {
       Wonder: MountKailash,
       sitsOn: [Mountains, Hills, Tundra],
       becomes: Mountains,
-      earth: mountKailash,
+      at: { latitude: 31.0675, longitude: 81.3119 },
     },
     [[Faith, 6]]
   );
@@ -56,7 +56,8 @@ export const register = (game: Game): void => {
       Wonder: SriPada,
       sitsOn: [Mountains, Hills, Jungle, Forest],
       becomes: Mountains,
-      earth: sriPada,
+      // Adam's Peak, in Sri Lanka.
+      at: { latitude: 6.8096, longitude: 80.4994 },
     },
     [
       [Food, 2],

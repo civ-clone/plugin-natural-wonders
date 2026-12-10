@@ -38,8 +38,8 @@ export class NaturalWonderCandidates {
 
   /**
    * Adds each of `candidates`, checked first, all or none: a class that isn't a `NaturalWonder`, or whose name another
-   *  candidate has; no terrain to sit on; terrains of both kinds, or a `becomes` of another kind from them; or an Earth
-   *  square that isn't one.
+   *  candidate has; no terrain to sit on; terrains of both kinds, or a `becomes` of another kind from them; or a real
+   *  place that isn't one.
    */
   register(...candidates: NaturalWonderCandidate[]): void {
     const names = new Set(
@@ -47,7 +47,7 @@ export class NaturalWonderCandidates {
     );
 
     candidates.forEach((candidate) => {
-      const { Wonder, sitsOn, becomes, earth } = candidate ?? {},
+      const { Wonder, sitsOn, becomes, at } = candidate ?? {},
         name = (Wonder as { name?: string } | undefined)?.name ?? '';
 
       if (
@@ -86,20 +86,18 @@ export class NaturalWonderCandidates {
         );
       }
 
-      Object.entries(earth ?? {}).forEach(([key, square]) => {
-        if (
-          !Number.isInteger(square?.x) ||
-          !Number.isInteger(square?.y) ||
-          square.x < 0 ||
-          square.y < 0
-        ) {
-          throw new NaturalWonderCandidateError(
-            `NaturalWonderCandidates: ${name}'s square on the Earth ${key} isn't one: ${JSON.stringify(
-              square
-            )}.`
-          );
-        }
-      });
+      if (
+        typeof at?.latitude !== 'number' ||
+        typeof at?.longitude !== 'number' ||
+        !(Math.abs(at.latitude) <= 90) ||
+        !(Math.abs(at.longitude) <= 180)
+      ) {
+        throw new NaturalWonderCandidateError(
+          `NaturalWonderCandidates: ${name}'s real place isn't one: ${JSON.stringify(
+            at
+          )}.`
+        );
+      }
 
       names.add(name);
     });
@@ -108,7 +106,7 @@ export class NaturalWonderCandidates {
       ...candidates.map((candidate) => ({
         ...candidate,
         sitsOn: [...candidate.sitsOn],
-        earth: { ...candidate.earth },
+        at: { ...candidate.at },
       }))
     );
   }

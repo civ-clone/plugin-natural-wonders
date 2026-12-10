@@ -1,6 +1,9 @@
 import { registerNaturalWonder, registerNaturalWonders } from '../register';
-import { buildWorld, island } from './lib/world';
+import { SOMEWHERE, buildWorld, island, placedAt } from './lib/world';
+import Built from '@civ-clone/core-tile-improvement/Rules/Built';
 import Criterion from '@civ-clone/core-rule/Criterion';
+import Removed from '@civ-clone/core-tile-improvement/Rules/Removed';
+import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import Desert from '@civ-clone/base-terrain-desert/Desert';
 import Effect from '@civ-clone/core-rule/Effect';
 import Game from '@civ-clone/core-game/Game';
@@ -13,6 +16,7 @@ import WarmedTerrain from '@civ-clone/base-global-warming/Rules/WarmedTerrain';
 import { expect } from 'chai';
 
 class TestPeak extends NaturalWonder {}
+class TestPollution extends TileImprovement {}
 
 // Stand-ins for the engine's rules, each asked with "and", as the guards expect.
 class CanEnter extends Rule<[unknown, Tile, Tile], boolean> {}
@@ -28,7 +32,7 @@ const setUp = async () => {
     {
       Wonder: TestPeak,
       sitsOn: [Grassland],
-      earth: { '9x7': { x: 4, y: 3 } },
+      at: SOMEWHERE,
     },
     []
   );
@@ -45,7 +49,10 @@ const setUp = async () => {
     )
   );
 
-  return { game, world: await buildWorld(game, island(9, 7), 'earth') };
+  return {
+    game,
+    world: await placedAt(4, 3, () => buildWorld(game, island(9, 7))),
+  };
 };
 
 const and = (results: boolean[]): boolean => results.every((result) => result);
@@ -78,5 +85,32 @@ describe('natural wonder guards', (): void => {
 
     expect(warmed(world.get(4, 3))).equal(Grassland);
     expect(warmed(world.get(3, 3))).equal(Desert);
+  });
+
+  it('takes anything built on a wonder square straight off again, as pollution, which no unit makes', async (): Promise<void> => {
+    const { game, world } = await setUp(),
+      removed: TileImprovement[] = [];
+
+    // The rule set's own: building puts it on the square, removing takes it off.
+    game.rules.register(
+      new Built(
+        new Effect((tile: Tile, improvement: TileImprovement): void =>
+          game.tileImprovements.register(improvement)
+        )
+      ),
+      new Removed(
+        new Effect((tile: Tile, improvement: TileImprovement): void => {
+          removed.push(improvement);
+          game.tileImprovements.unregister(improvement);
+        })
+      )
+    );
+
+    const onWonder = new TestPollution(world.get(4, 3), game.rules),
+      beside = new TestPollution(world.get(3, 3), game.rules);
+
+    expect(game.tileImprovements.getByTile(world.get(4, 3))).eql([]);
+    expect(game.tileImprovements.getByTile(world.get(3, 3))).eql([beside]);
+    expect(removed).eql([onWonder]);
   });
 });

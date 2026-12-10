@@ -1,3 +1,4 @@
+import realPlaces from '../../lib/realPlaces';
 import Desert from '@civ-clone/base-terrain-desert/Desert';
 import Forest from '@civ-clone/base-terrain-forest/Forest';
 import Game from '@civ-clone/core-game/Game';
@@ -65,3 +66,37 @@ export const island = (width: number, height: number, letter = 'G'): string[] =>
       )
       .join('')
   );
+
+/** Anywhere: a real place for a candidate in a test, where it doesn't matter which. */
+export const SOMEWHERE = { latitude: 0, longitude: 0 };
+
+/**
+ * `world` puts every real place at its square `x`, `y` until `restore()`, as a map of the Earth puts a wonder's: the
+ *  stand-in for the engine's answer.
+ */
+export const realPlaceAt = (x: number, y: number): { restore: () => void } => {
+  const { squareAt } = realPlaces;
+
+  realPlaces.squareAt = (rules, world) => world.get(x, y);
+
+  return {
+    restore: () => {
+      realPlaces.squareAt = squareAt;
+    },
+  };
+};
+
+/** What `build` makes, with every real place at `x`, `y` while it does (`realPlaceAt`). */
+export const placedAt = async <T>(
+  x: number,
+  y: number,
+  build: () => Promise<T>
+): Promise<T> => {
+  const place = realPlaceAt(x, y);
+
+  try {
+    return await build();
+  } finally {
+    place.restore();
+  }
+};

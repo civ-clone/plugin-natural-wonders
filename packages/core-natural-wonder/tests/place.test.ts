@@ -1,12 +1,18 @@
 import {
   POLE_ROWS,
   WONDER_DISTANCE,
-  earthKey,
   keepsNeighboursJoined,
   wonderCount,
 } from '..';
 import { registerNaturalWonder, registerNaturalWonders } from '../register';
-import { buildWorld, island } from './lib/world';
+import { SOMEWHERE, buildWorld, island } from './lib/world';
+import { PlaceKind, RealPlace } from '../lib/realPlaces';
+import Criterion from '@civ-clone/core-rule/Criterion';
+import TileYield from '@civ-clone/core-world/Rules/Yield';
+import Trade from '@civ-clone/base-terrain-yield-trade/Trade';
+import Yield from '@civ-clone/core-yield/Yield';
+import { placeNaturalWonders } from '../lib/place';
+import realPlaces from '../lib/realPlaces';
 import Food from '@civ-clone/base-terrain-yield-food/Food';
 import Game from '@civ-clone/core-game/Game';
 import Grassland from '@civ-clone/base-terrain-grassland/Grassland';
@@ -28,10 +34,7 @@ class TestRock extends NaturalWonder {}
 class Gold extends TerrainFeature {}
 
 // A game with natural wonders and two candidates, a peak and a reef, seeded with `seed`.
-const gameWith = (
-  seed: number,
-  earth: { [key: string]: { x: number; y: number } } = {}
-): Game => {
+const gameWith = (seed: number): Game => {
   const game = new Game();
 
   game.rng.restore(seed, 0);
@@ -43,14 +46,14 @@ const gameWith = (
       Wonder: TestPeak,
       sitsOn: [Mountains, Hills, Grassland],
       becomes: Mountains,
-      earth,
+      at: SOMEWHERE,
     },
     [[Food, 3]]
   );
   registerNaturalWonder(
     game,
     'test',
-    { Wonder: TestReef, sitsOn: [Ocean], coast: true, earth: {} },
+    { Wonder: TestReef, sitsOn: [Ocean], coast: true, at: SOMEWHERE },
     []
   );
 
@@ -115,110 +118,152 @@ describe('placing natural wonders', (): void => {
     ).true;
   });
 
-  it('gives the square what the wonder gives, and nothing a special resource did', async (): Promise<void> => {
-    const game = gameWith(3, { '9x7': { x: 4, y: 3 } }),
-      rows = [
-        'OOOOOOOOO',
-        'OOGGGGGOO',
-        'OOGGGGGOO',
-        'OOGGGGGOO',
-        'OOGGGGGOO',
-        'OOGGGGGOO',
-        'OOOOOOOOO',
-      ];
-
-    // A special resource on the square, which the wonder takes the place of. The world records the Earth's id, so the
-    //  wonder stands on its own square of it.
-    const world = await buildWorld(game, rows, 'earth'),
-      tile = world.get(4, 3);
-
-    expect(naturalWonderOn(tile, game.terrainFeatures)).instanceOf(TestPeak);
-    expect(
-      game.terrainFeatures
-        .getByTerrain(tile.terrain())
-        .filter((feature) => !(feature instanceof NaturalWonder))
-    ).eql([]);
-    expect(
-      tile
-        .yields(null)
-        .map((tileYield) => [tileYield.constructor.name, tileYield.value()])
-    ).eql([['Food', 3]]);
-  });
-
-  it('takes a special resource off the square it is put on', async (): Promise<void> => {
+  // A world of grassland, 9 by 7, ringed by ocean, with a special resource on every square that gives 2 Trade, and
+  //  natural wonders placed on it by hand, with `squareAt` and `startSquares` for the world's map.
+  const placedBy = async (
+    squareAt: (world: World, place: RealPlace, kind: PlaceKind) => Tile | null,
+    starts: (world: World) => Tile[] = () => []
+  ) => {
     const game = new Game();
 
-    // A special resource put on every square as the land is shaped, before the wonders are placed.
     game.rules.register(
-      new Shaped(
-        new Effect((world: World): void =>
-          world
-            .entries()
-            .forEach((tile) =>
-              game.terrainFeatures.register(new Gold(tile.terrain()))
-            )
-        )
+      new TileYield(
+        new Criterion((tile: Tile): boolean =>
+          game.terrainFeatures
+            .getByTerrain(tile.terrain())
+            .some((feature) => feature instanceof Gold)
+        ),
+        new Effect((): Yield => new Trade(2))
       )
     );
 
-    registerNaturalWonders(game);
-    registerNaturalWonder(
-      game,
-      'test',
-      {
-        Wonder: TestPeak,
-        sitsOn: [Grassland],
-        earth: { '9x7': { x: 4, y: 3 } },
-      },
-      []
-    );
+    const world = await buildWorld(game, island(9, 7));
 
-    const world = await buildWorld(game, island(9, 7), 'earth');
-
-    expect(
-      game.terrainFeatures
-        .getByTerrain(world.get(4, 3).terrain())
-        .map((feature) => feature.constructor.name)
-    ).eql(['TestPeak']);
-    expect(
-      game.terrainFeatures
-        .getByTerrain(world.get(3, 3).terrain())
-        .map((feature) => feature.constructor.name)
-    ).eql(['Gold']);
-  });
-
-  it('on the Earth, puts each wonder on its own square and no other', async (): Promise<void> => {
-    const game = gameWith(5, { '9x7': { x: 3, y: 2 } }),
-      world = await buildWorld(
-        game,
-        [
-          'OOOOOOOOO',
-          'OOGGGGGOO',
-          'OOGGGGGOO',
-          'OOGGGGGOO',
-          'OOGGGGGOO',
-          'OOGGGGGOO',
-          'OOOOOOOOO',
-        ],
-        'earth'
+    world
+      .entries()
+      .forEach((tile) =>
+        game.terrainFeatures.register(new Gold(tile.terrain()))
       );
 
-    // The reef has no square on this map, so it isn't placed at all.
-    expect(where(wondersIn(game, world))).eql(['TestPeak 3,2']);
+    const placed = placeNaturalWonders({
+      world,
+      candidates: [
+        {
+          Wonder: TestPeak,
+          sitsOn: [Grassland],
+          becomes: Mountains,
+          at: SOMEWHERE,
+        },
+        {
+          Wonder: TestReef,
+          sitsOn: [Ocean],
+          coast: true,
+          at: { latitude: 1, longitude: 1 },
+        },
+      ],
+      terrainFeatures: game.terrainFeatures,
+      rules: game.rules,
+      randomNumberGenerator: game.rng,
+      squareAt: (rules, world, place, kind) => squareAt(world, place, kind),
+      startSquares: (rules, world) => starts(world),
+    });
+
+    return {
+      game,
+      world,
+      placed: placed.map(
+        ({ Wonder, tile }) => `${Wonder.name} ${tile.x()},${tile.y()}`
+      ),
+    };
+  };
+
+  it('on a map of the Earth, puts each wonder at the square for its real place, of the kind it wants', async (): Promise<void> => {
+    const asked: [RealPlace, PlaceKind][] = [],
+      { placed } = await placedBy((world, place, kind) => {
+        asked.push([place, kind]);
+
+        return kind === 'land' ? world.get(4, 3) : world.get(1, 3);
+      });
+
+    expect(placed).eql(['TestPeak 4,3', 'TestReef 1,3']);
+    expect(asked).eql([
+      [SOMEWHERE, 'land'],
+      [{ latitude: 1, longitude: 1 }, 'coast'],
+    ]);
   });
 
-  it('on a map of the Earth with no squares for it, places nothing', async (): Promise<void> => {
-    const game = gameWith(5, { '80x50': { x: 3, y: 2 } }),
-      world = await buildWorld(game, island(9, 7), 'earth');
+  it('leaves out a wonder its map has no square for, and places no other at random', async (): Promise<void> => {
+    const { placed } = await placedBy((world, place, kind) =>
+      kind === 'land' ? world.get(4, 3) : null
+    );
 
-    expect(wondersIn(game, world)).eql([]);
+    expect(placed).eql(['TestPeak 4,3']);
   });
 
-  it('never puts a wonder on the other kind of square from its own on the Earth', async (): Promise<void> => {
-    const game = gameWith(5, { '9x7': { x: 0, y: 0 } }),
-      world = await buildWorld(game, island(9, 7), 'earth');
+  it('never puts a wonder on or beside a start square its map fixes', async (): Promise<void> => {
+    const { placed } = await placedBy(
+      (world, place, kind) =>
+        kind === 'land' ? world.get(4, 3) : world.get(1, 3),
+      (world) => [world.get(5, 4)]
+    );
 
-    expect(wondersIn(game, world)).eql([]);
+    expect(placed).eql(['TestReef 1,3']);
+  });
+
+  it('never puts a wonder on the other kind of square from its own', async (): Promise<void> => {
+    const { placed } = await placedBy((world) => world.get(0, 0));
+
+    expect(placed).eql(['TestReef 0,0']);
+  });
+
+  it('takes what was on the square off, and gives the square what the wonder gives, and nothing it did', async (): Promise<void> => {
+    const { game, world } = await placedBy((world, place, kind) =>
+        kind === 'land' ? world.get(4, 3) : null
+      ),
+      tile = world.get(4, 3);
+
+    // The square became Mountains: nothing is left on its old terrain, nor on its new, but the wonder.
+    expect(tile.terrain()).instanceOf(Mountains);
+    expect(
+      game.terrainFeatures
+        .entries()
+        .filter(
+          (feature) =>
+            !world
+              .entries()
+              .some((square) => square.terrain() === feature.terrain())
+        )
+    ).eql([]);
+    expect(
+      game.terrainFeatures
+        .getByTerrain(tile.terrain())
+        .map((feature) => feature.constructor.name)
+    ).eql(['TestPeak']);
+    expect(tile.yields(null)).eql([]);
+    expect(
+      world
+        .get(3, 3)
+        .yields(null)
+        .map((tileYield) => tileYield.value())
+    ).eql([2]);
+  });
+
+  it('at random too, never puts a wonder on or beside a start square its map fixes', async (): Promise<void> => {
+    const { startSquares } = realPlaces;
+
+    // Every square west of the 20th column is a start square.
+    realPlaces.startSquares = (rules, world) =>
+      world.entries().filter((tile) => tile.x() < 20);
+
+    try {
+      const game = gameWith(1),
+        wonders = wondersIn(game, await buildWorld(game, island(30, 30)));
+
+      expect(wonders.length).equal(2);
+      expect(wonders.every(([, tile]) => tile.x() >= 21)).true;
+    } finally {
+      realPlaces.startSquares = startSquares;
+    }
   });
 
   it('passes over a wonder no square fits', async (): Promise<void> => {
@@ -228,13 +273,13 @@ describe('placing natural wonders', (): void => {
     registerNaturalWonder(
       game,
       'test',
-      { Wonder: TestRock, sitsOn: [Hills], earth: {} },
+      { Wonder: TestRock, sitsOn: [Hills], at: SOMEWHERE },
       []
     );
     registerNaturalWonder(
       game,
       'test',
-      { Wonder: TestReef, sitsOn: [Ocean], coast: true, earth: {} },
+      { Wonder: TestReef, sitsOn: [Ocean], coast: true, at: SOMEWHERE },
       []
     );
 
@@ -265,32 +310,5 @@ describe('keepsNeighboursJoined', (): void => {
 
     expect(keepsNeighboursJoined(world.get(4, 2))).false;
     expect(keepsNeighboursJoined(world.get(1, 2))).true;
-  });
-});
-
-describe('earthKey', (): void => {
-  const worldOf = (
-    topologyId: string,
-    generatorId: string | null,
-    width: number,
-    height: number
-  ): World =>
-    ({
-      topologyId: () => topologyId,
-      generatorId: () => generatorId,
-      width: () => width,
-      height: () => height,
-    } as unknown as World);
-
-  it("keys the Earth's maps as their start squares are keyed", (): void => {
-    expect(earthKey(worldOf('square', 'earth', 80, 50))).equal('80x50');
-    expect(earthKey(worldOf('hex-odd-r', 'earth-civ5', 80, 52))).equal(
-      'hex-odd-r/earth-civ5/80x52'
-    );
-    expect(earthKey(worldOf('staggered-iso', 'earth', 50, 80))).equal(
-      'staggered-iso/earth/50x80'
-    );
-    expect(earthKey(worldOf('square', null, 80, 50))).null;
-    expect(earthKey(worldOf('square', 'continents', 80, 50))).null;
   });
 });

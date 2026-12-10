@@ -20,8 +20,8 @@ export declare class NaturalWonderCandidates {
   get(Wonder: typeof NaturalWonder): NaturalWonderCandidate | null;
   /**
    * Adds each of `candidates`, checked first, all or none: a class that isn't a `NaturalWonder`, or whose name another
-   *  candidate has; no terrain to sit on; terrains of both kinds, or a `becomes` of another kind from them; or an Earth
-   *  square that isn't one.
+   *  candidate has; no terrain to sit on; terrains of both kinds, or a `becomes` of another kind from them; or a real
+   *  place that isn't one.
    */
   register(...candidates: NaturalWonderCandidate[]): void;
 }

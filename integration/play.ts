@@ -22,7 +22,6 @@ import { pluginsFrom } from '@civ-clone/ui-worker-client/Plugins';
 import { typeNameOf } from '@civ-clone/core-data-object/DataObject';
 import { findEarthMap } from '@civ-clone/civ2-earth-generator';
 import { instance as earthStartTiles } from '@civ-clone/civ1-earth-generator/EarthStartTileRegistry';
-import { earthKey } from '@civ-clone/core-natural-wonder/lib/earth';
 import { earthStartTiles as worldCivilizationsStarts } from '@civ-clone/civ1-world-civilizations/EarthStartTiles';
 import { naturalWonderDiscoveries } from '@civ-clone/core-natural-wonder/Discovery';
 import { DISCOVERED_EVENT } from '@civ-clone/natural-wonders/registerDiscovery';
@@ -140,6 +139,12 @@ engine.on('world:built', (built: any): void => {
   world = built;
 });
 
+// The key the Earth's start squares are kept by: the size on the square grid, the grid, the Earth and the size on another.
+const earthMapKey = (): string =>
+  world.topologyId() === 'square'
+    ? `${world.width()}x${world.height()}`
+    : `${world.topologyId()}/${world.generatorId()}/${world.width()}x${world.height()}`;
+
 const worldTiles = (): any[] =>
   world === null ? [] : world.entries?.() ?? world.tiles();
 
@@ -239,13 +244,17 @@ const happiness = (): {
         defaultGame.cities.getByPlayer(bonus.player()) as any[]
       ).filter(
         (city) =>
-          !city
-            .yields()
-            .some(
-              (cityYield: any) =>
-                typeNameOf(cityYield.constructor as never) === 'Happiness' &&
-                cityYield.value() > 0
-            )
+          !city.yields().some(
+            (cityYield: any) =>
+              typeNameOf(cityYield.constructor as never) === 'Happiness' &&
+              // The bonus's own: not happiness from anything else (the Hanging Gardens).
+              cityYield
+                .values()
+                .some(
+                  ([value, provider]: [number, string]) =>
+                    provider === 'NaturalWonder' && value > 0
+                )
+          )
       ).length,
     }));
 
@@ -565,7 +574,7 @@ new Game(
             }),
             // The world's civilizations' too, which only some sets play with.
             ...worldCivilizationsStarts.map(([Civilization, starts]) => {
-              const start = starts[earthKey(world) ?? ''];
+              const start = starts[earthMapKey()];
 
               return start === undefined
                 ? null
@@ -699,7 +708,13 @@ new Game(
       .extension(naturalWonderDiscoveries)
       .entries()
       .every((discovery) =>
-        defaultGame.terrainFeatures.entries().includes(discovery.wonder())
+        worldTiles().some(
+          (tile: any) =>
+            tile.terrain() === discovery.wonder().terrain() &&
+            defaultGame.terrainFeatures
+              .getByTerrain(tile.terrain())
+              .includes(discovery.wonder())
+        )
       ),
     playedOn = await until(() => turns() >= turnsAtLoad + 5);
 

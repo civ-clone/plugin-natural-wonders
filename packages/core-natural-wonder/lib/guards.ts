@@ -1,9 +1,14 @@
+import Built from '@civ-clone/core-tile-improvement/Rules/Built';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import High from '@civ-clone/core-rule/Priorities/High';
+import Low from '@civ-clone/core-rule/Priorities/Low';
+import Removed from '@civ-clone/core-tile-improvement/Rules/Removed';
+import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import TerrainFeatureRegistry from '@civ-clone/core-terrain-feature/TerrainFeatureRegistry';
 import Tile from '@civ-clone/core-world/Tile';
+import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import WarmedTerrain from '@civ-clone/base-global-warming/Rules/WarmedTerrain';
 import naturalWonderOn from './naturalWonderOn';
 
@@ -71,4 +76,24 @@ export const warmingGuard = (
       (tile: Tile): typeof Terrain =>
         tile.terrain().constructor as typeof Terrain
     )
+  );
+
+/**
+ * Nothing built stays on a natural wonder's square: a tile improvement put there (pollution, which no unit makes) is
+ *  taken straight off again, as the rule set takes one off (`Removed`). After the rule set's own `Built` rules (`Low`),
+ *  so that it is there to take off.
+ */
+export const improvementGuard = (
+  terrainFeatures: TerrainFeatureRegistry,
+  rules: RuleRegistry
+): Built =>
+  new Built(
+    'core-natural-wonder:tile-improvement/built/not-on-a-wonder',
+    new Low(),
+    new Criterion((tile: Tile): boolean =>
+      isWonderSquare(terrainFeatures)(tile)
+    ),
+    new Effect((tile: Tile, tileImprovement: TileImprovement): void => {
+      rules.process(Removed, tile, tileImprovement);
+    })
   );

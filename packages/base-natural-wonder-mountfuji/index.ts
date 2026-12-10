@@ -8,7 +8,6 @@ import Trade from '@civ-clone/base-terrain-yield-trade/Trade';
 import Game from '@civ-clone/core-game/Game';
 import MountFuji from './MountFuji';
 import NaturalWonderCandidate from '@civ-clone/core-natural-wonder/Candidate';
-import earth from './earth';
 
 export { MountFuji };
 
@@ -17,7 +16,7 @@ export const candidate: NaturalWonderCandidate = {
   Wonder: MountFuji,
   sitsOn: [Mountains, Hills],
   becomes: Mountains,
-  earth,
+  at: { latitude: 35.3606, longitude: 138.7274 },
 };
 
 /**

@@ -9,7 +9,6 @@ import Trade from '@civ-clone/base-terrain-yield-trade/Trade';
 import Game from '@civ-clone/core-game/Game';
 import GreatBarrierReef from './GreatBarrierReef';
 import NaturalWonderCandidate from '@civ-clone/core-natural-wonder/Candidate';
-import earth from './earth';
 
 export { GreatBarrierReef };
 
@@ -18,7 +17,7 @@ export const candidate: NaturalWonderCandidate = {
   Wonder: GreatBarrierReef,
   sitsOn: [Ocean],
   coast: true,
-  earth,
+  at: { latitude: -18.2871, longitude: 147.6992 },
 };
 
 /**

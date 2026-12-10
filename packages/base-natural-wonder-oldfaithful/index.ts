@@ -11,7 +11,6 @@ import Trade from '@civ-clone/base-terrain-yield-trade/Trade';
 import Game from '@civ-clone/core-game/Game';
 import OldFaithful from './OldFaithful';
 import NaturalWonderCandidate from '@civ-clone/core-natural-wonder/Candidate';
-import earth from './earth';
 
 export { OldFaithful };
 
@@ -19,7 +18,7 @@ export { OldFaithful };
 export const candidate: NaturalWonderCandidate = {
   Wonder: OldFaithful,
   sitsOn: [Plains, Grassland, Tundra, Hills, Forest],
-  earth,
+  at: { latitude: 44.4605, longitude: -110.8281 },
 };
 
 /**

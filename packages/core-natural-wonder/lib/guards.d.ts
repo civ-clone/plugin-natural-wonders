@@ -1,5 +1,7 @@
+import Built from '@civ-clone/core-tile-improvement/Rules/Built';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
+import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import TerrainFeatureRegistry from '@civ-clone/core-terrain-feature/TerrainFeatureRegistry';
 import Tile from '@civ-clone/core-world/Tile';
 import WarmedTerrain from '@civ-clone/base-global-warming/Rules/WarmedTerrain';
@@ -35,3 +37,12 @@ export declare const seatGuard: <A extends [Tile, ...unknown[]]>(
 export declare const warmingGuard: (
   terrainFeatures: TerrainFeatureRegistry
 ) => WarmedTerrain;
+/**
+ * Nothing built stays on a natural wonder's square: a tile improvement put there (pollution, which no unit makes) is
+ *  taken straight off again, as the rule set takes one off (`Removed`). After the rule set's own `Built` rules (`Low`),
+ *  so that it is there to take off.
+ */
+export declare const improvementGuard: (
+  terrainFeatures: TerrainFeatureRegistry,
+  rules: RuleRegistry
+) => Built;

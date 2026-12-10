@@ -8,7 +8,6 @@ import Food from '@civ-clone/base-terrain-yield-food/Food';
 import Game from '@civ-clone/core-game/Game';
 import Uluru from './Uluru';
 import NaturalWonderCandidate from '@civ-clone/core-natural-wonder/Candidate';
-import earth from './earth';
 
 export { Uluru };
 
@@ -16,7 +15,7 @@ export { Uluru };
 export const candidate: NaturalWonderCandidate = {
   Wonder: Uluru,
   sitsOn: [Desert, Plains],
-  earth,
+  at: { latitude: -25.3444, longitude: 131.0369 },
 };
 
 /**

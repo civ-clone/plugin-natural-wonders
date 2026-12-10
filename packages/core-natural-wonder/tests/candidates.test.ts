@@ -22,9 +22,14 @@ describe('NaturalWonderCandidates', (): void => {
         Wonder: TestRock,
         sitsOn: [Grassland],
         becomes: Mountains,
-        earth: { '80x50': { x: 1, y: 2 } },
+        at: { latitude: 35.36, longitude: 138.73 },
       },
-      { Wonder: TestReef, sitsOn: [Ocean], coast: true, earth: {} }
+      {
+        Wonder: TestReef,
+        sitsOn: [Ocean],
+        coast: true,
+        at: { latitude: 0, longitude: 0 },
+      }
     );
 
     expect(candidates.entries().map(({ Wonder }) => Wonder)).eql([
@@ -38,23 +43,39 @@ describe('NaturalWonderCandidates', (): void => {
     [
       [
         'a class that is no wonder',
-        { Wonder: NotAWonder, sitsOn: [Grassland], earth: {} },
+        {
+          Wonder: NotAWonder,
+          sitsOn: [Grassland],
+          at: { latitude: 0, longitude: 0 },
+        },
       ],
-      ['no terrain to sit on', { Wonder: TestRock, sitsOn: [], earth: {} }],
+      [
+        'no terrain to sit on',
+        { Wonder: TestRock, sitsOn: [], at: { latitude: 0, longitude: 0 } },
+      ],
       [
         'land and water both',
-        { Wonder: TestRock, sitsOn: [Grassland, Ocean], earth: {} },
+        {
+          Wonder: TestRock,
+          sitsOn: [Grassland, Ocean],
+          at: { latitude: 0, longitude: 0 },
+        },
       ],
       [
         'becoming the other kind',
-        { Wonder: TestRock, sitsOn: [Ocean], becomes: Mountains, earth: {} },
+        {
+          Wonder: TestRock,
+          sitsOn: [Ocean],
+          becomes: Mountains,
+          at: { latitude: 0, longitude: 0 },
+        },
       ],
       [
-        'an Earth square that is none',
+        'a real place that is none',
         {
           Wonder: TestRock,
           sitsOn: [Grassland],
-          earth: { '80x50': { x: -1, y: 2 } },
+          at: { latitude: 95, longitude: 0 },
         },
       ],
     ] as [string, any][]
@@ -64,7 +85,11 @@ describe('NaturalWonderCandidates', (): void => {
 
       expect(() =>
         candidates.register(
-          { Wonder: TestReef, sitsOn: [Ocean], earth: {} },
+          {
+            Wonder: TestReef,
+            sitsOn: [Ocean],
+            at: { latitude: 0, longitude: 0 },
+          },
           candidate
         )
       ).throw(NaturalWonderCandidateError);
@@ -75,10 +100,18 @@ describe('NaturalWonderCandidates', (): void => {
   it('refuses a second wonder of the same name', (): void => {
     const candidates = new NaturalWonderCandidates();
 
-    candidates.register({ Wonder: TestRock, sitsOn: [Grassland], earth: {} });
+    candidates.register({
+      Wonder: TestRock,
+      sitsOn: [Grassland],
+      at: { latitude: 0, longitude: 0 },
+    });
 
     expect(() =>
-      candidates.register({ Wonder: TestRock, sitsOn: [Grassland], earth: {} })
+      candidates.register({
+        Wonder: TestRock,
+        sitsOn: [Grassland],
+        at: { latitude: 0, longitude: 0 },
+      })
     ).throw(NaturalWonderCandidateError);
   });
 });

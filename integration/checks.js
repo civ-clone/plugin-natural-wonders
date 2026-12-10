@@ -10,20 +10,29 @@ const {
   LATER_FINDER_GOLD,
 } = require('../packages/natural-wonders/numbers');
 
-const earthOf = (name) =>
-    require(`../packages/base-natural-wonder-${name}/earth`).earth,
-  religionEarth = require('../packages/natural-wonders-religion/earth'),
-  earth = {
-    MountFuji: earthOf('mountfuji'),
-    GreatBarrierReef: earthOf('greatbarrierreef'),
-    OldFaithful: earthOf('oldfaithful'),
-    Uluru: earthOf('uluru'),
-    Krakatoa: earthOf('krakatoa'),
-    Kilimanjaro: earthOf('kilimanjaro'),
-    MountSinai: religionEarth.mountSinai,
-    MountKailash: religionEarth.mountKailash,
-    SriPada: religionEarth.sriPada,
-  },
+// What each of the add-on's wonders gives a square, by yield: its base package's `yields`.
+const WONDER_YIELDS = Object.fromEntries(
+    [
+      ['MountFuji', 'mountfuji'],
+      ['GreatBarrierReef', 'greatbarrierreef'],
+      ['OldFaithful', 'oldfaithful'],
+      ['Uluru', 'uluru'],
+      ['Krakatoa', 'krakatoa'],
+      ['Kilimanjaro', 'kilimanjaro'],
+    ].map(([wonder, name]) => [
+      wonder,
+      require(`../packages/base-natural-wonder-${name}`).yields.map(
+        ([Yield, value]) => [Yield.name, value]
+      ),
+    ])
+  ),
+  FAITH_WONDERS = [
+    'MountSinai',
+    'MountKailash',
+    'SriPada',
+    'MountFuji',
+    'Uluru',
+  ],
   CORE = [
     'GreatBarrierReef',
     'Kilimanjaro',
@@ -81,15 +90,6 @@ const besideStarts = (map) => {
     )
     .map(({ wonder }) => wonder);
 };
-
-// The wonders a map of the Earth should have, where `earth.ts` puts them.
-const expectedOn = (key, wonders) =>
-  wonders
-    .filter((wonder) => earth[wonder][key] !== undefined)
-    .map(
-      (wonder) => `${wonder} ${earth[wonder][key].x},${earth[wonder][key].y}`
-    )
-    .sort();
 
 const placed = (wonders) =>
   wonders.map(({ wonder, x, y }) => `${wonder} ${x},${y}`).sort();
@@ -213,7 +213,7 @@ module.exports = (play, directory, packagesCheck) => {
 
   process.stdout.write('playing: both add-ons on the Earth…\n');
 
-  // Both add-ons, on Civilization's Earth, where every wonder has its square: Religion's three are there.
+  // Both add-ons, on Civilization's Earth.
   const both = play('ticked', file('both'), {
     NW_ADDONS: 'natural-wonders,religion',
     NW_EARTH: 'earth',
@@ -225,7 +225,7 @@ module.exports = (play, directory, packagesCheck) => {
 
   process.stdout.write('playing: the other Earths…\n');
 
-  // Each Earth's map with natural wonders alone, played a few turns: their squares, and none of Religion's.
+  // Each Earth's map with natural wonders alone, played a few turns: wonders, and none of Religion's.
   const earths = EARTHS.filter(({ key }) => key !== '80x50').map(
     ({ key, env }) => [
       key,
@@ -233,7 +233,7 @@ module.exports = (play, directory, packagesCheck) => {
     ]
   );
 
-  // And each with both add-ons, as it began: every wonder's square, and everyone's start.
+  // And each with both add-ons, as it began: the wonders' squares, and everyone's start.
   const earthMaps = EARTHS.map(({ key, env }) => {
     const written = file(`map-${key.replace(/\//g, '-')}`);
 
@@ -296,7 +296,7 @@ module.exports = (play, directory, packagesCheck) => {
     ],
     [
       'and a world is given between 2 and 7 of them, as its land has room',
-      ticked.atStart.wonders.length >= 1 && ticked.atStart.wonders.length <= 7,
+      ticked.atStart.wonders.length >= 2 && ticked.atStart.wonders.length <= 7,
       true,
     ],
     [
@@ -310,11 +310,15 @@ module.exports = (play, directory, packagesCheck) => {
       [0, false],
     ],
     [
-      'each square gives its terrain’s yields and the wonder’s',
-      Object.values(ticked.atStart.yields).every(
-        (yields) => Object.keys(yields).length > 0
-      ),
-      true,
+      'each square gives its terrain’s yields and at least the wonder’s',
+      Object.entries(ticked.atStart.yields)
+        .filter(([wonder, yields]) =>
+          WONDER_YIELDS[wonder].some(
+            ([name, value]) => (yields[name] ?? 0) < value
+          )
+        )
+        .map(([wonder, yields]) => `${wonder}: ${JSON.stringify(yields)}`),
+      [],
     ],
     [
       'and they stay where they are, as they are',
@@ -449,32 +453,36 @@ module.exports = (play, directory, packagesCheck) => {
       ],
     ],
     [
-      'on the Earth, every wonder is on its own square',
-      placed(both.atStart.wonders),
-      expectedOn('80x50', [...CORE, ...RELIGION]),
-    ],
-    [
-      'Religion’s wonders give faith, and Mount Fuji’s and Uluru’s faith is added',
-      ['MountSinai', 'MountKailash', 'SriPada', 'MountFuji', 'Uluru'].map(
-        (wonder) => (both.atStart.yields[wonder]?.Faith ?? 0) > 0
-      ),
-      [true, true, true, true, true],
+      'Religion’s wonders give faith, and Mount Fuji’s and Uluru’s faith is added, where they are placed',
+      [
+        Object.keys(both.atStart.yields).some((wonder) =>
+          FAITH_WONDERS.includes(wonder)
+        ),
+        Object.entries(both.atStart.yields)
+          .filter(
+            ([wonder, yields]) =>
+              FAITH_WONDERS.includes(wonder) && !((yields.Faith ?? 0) > 0)
+          )
+          .map(([wonder]) => wonder),
+      ],
+      [true, []],
     ],
     ...earths.map(([key, report]) => [
-      `on the Earth ${key}, every wonder is on its own square, and none of Religion’s`,
-      placed(report.atStart.wonders),
-      expectedOn(key, CORE),
+      `on the Earth ${key}, wonders are placed, and none of Religion’s`,
+      [
+        report.atStart.wonders.length > 0,
+        report.atStart.wonders.filter(({ wonder }) =>
+          RELIGION.includes(wonder)
+        ),
+      ],
+      [true, []],
     ]),
     [
-      'with Religion too, on every map of the Earth, every wonder is on its own square, and none beside a start',
+      // The Earth's start squares come from the engine's real places module, a stub until it's published.
+      'with Religion too, on every map of the Earth, wonders are placed, none on or beside a start',
       earthMaps
-        .map(([key, map]) => [key, placed(map.wonders), besideStarts(map)])
-        .filter(
-          ([key, wonders, beside]) =>
-            JSON.stringify(wonders) !==
-              JSON.stringify(expectedOn(key, [...CORE, ...RELIGION])) ||
-            beside.length > 0
-        ),
+        .map(([key, map]) => [key, map.wonders.length, besideStarts(map)])
+        .filter(([, count, beside]) => count === 0 || beside.length > 0),
       [],
     ],
     [

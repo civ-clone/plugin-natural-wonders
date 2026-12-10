@@ -12,7 +12,7 @@ import TerrainFeatureRegistry from '@civ-clone/core-terrain-feature/TerrainFeatu
 import Tile from '@civ-clone/core-world/Tile';
 import World from '@civ-clone/core-world/World';
 import { domainOf } from '../Candidates';
-import earthKey from './earth';
+import realPlaces, { RealPlaces } from './realPlaces';
 import naturalWonderOn from './naturalWonderOn';
 
 export type Placed = { Wonder: typeof NaturalWonder; tile: Tile };
@@ -23,9 +23,12 @@ export interface PlaceOptions {
   terrainFeatures: TerrainFeatureRegistry;
   rules: RuleRegistry;
   randomNumberGenerator: () => number;
+  /** Where the world's map puts real places: `realPlaces`', unless a test gives its own. */
+  squareAt?: RealPlaces['squareAt'];
+  startSquares?: RealPlaces['startSquares'];
 }
 
-/** How many natural wonders a world with `land` squares of land is given, where it isn't the Earth. */
+/** How many natural wonders a world with `land` squares of land is given at random. */
 export const wonderCount = (land: number): number =>
   Math.max(
     FEWEST_WONDERS,
@@ -109,6 +112,10 @@ export const putOn = (
     return false;
   }
 
+  // What was on the square before it changes: features stay with the terrain they were on (`TerrainChanged`), which
+  //  no square would have.
+  const before = terrainFeatures.getByTerrain(tile.terrain());
+
   if (
     candidate.becomes !== undefined &&
     !(tile.terrain() instanceof candidate.becomes)
@@ -116,7 +123,9 @@ export const putOn = (
     tile.setTerrain(new candidate.becomes(rules));
   }
 
-  const features = terrainFeatures.getByTerrain(tile.terrain());
+  const features = [
+    ...new Set([...before, ...terrainFeatures.getByTerrain(tile.terrain())]),
+  ];
 
   if (features.length > 0) {
     terrainFeatures.unregister(...features);
@@ -143,10 +152,13 @@ const shuffled = <T>(items: T[], randomNumberGenerator: () => number): T[] => {
 /**
  * Gives `world` its natural wonders from `candidates`, and says where each went.
  *
- * On one of the Earth's maps (`earthKey`), each candidate with a place on it goes there, and no other: the Earth is
- *  the real one. Elsewhere, `wonderCount` of them, chosen at random, each on a square it fits (`fits`), at random, at
- *  least `WONDER_DISTANCE` from the others. A candidate no square fits is passed over for the next. Every choice is
- *  `randomNumberGenerator`'s, so a world made from the same seed has the same wonders in the same places.
+ * Where the world's map puts real places (`squareAt`, a map of the Earth), each candidate goes to the square at its
+ *  real place, if the map has one there for it, and no other is placed: the Earth is the real one. Elsewhere,
+ *  `wonderCount` of them, chosen at random, each on a square it fits (`fits`), at random, at least `WONDER_DISTANCE`
+ *  from the others. A candidate no square fits is passed over for the next. Every choice is `randomNumberGenerator`'s,
+ *  so a world made from the same seed has the same wonders in the same places.
+ *
+ * Either way, no wonder stands on or beside a square the map fixes for a player to start on (`startSquares`).
  */
 export const placeNaturalWonders = ({
   world,
@@ -154,25 +166,31 @@ export const placeNaturalWonders = ({
   terrainFeatures,
   rules,
   randomNumberGenerator,
+  squareAt = realPlaces.squareAt,
+  startSquares = realPlaces.startSquares,
 }: PlaceOptions): Placed[] => {
   const placed: Placed[] = [],
-    key = earthKey(world);
+    starts = startSquares(rules, world),
+    clearOfStarts = (tile: Tile): boolean =>
+      starts.every((start) => start.distanceFrom(tile) >= 2),
+    located = candidates
+      .map((candidate): [NaturalWonderCandidate, Tile | null] => [
+        candidate,
+        squareAt(
+          rules,
+          world,
+          candidate.at,
+          domainOf(candidate.sitsOn[0]) === 'water' ? 'coast' : 'land'
+        ),
+      ])
+      .filter(
+        (entry): entry is [NaturalWonderCandidate, Tile] => entry[1] !== null
+      );
 
-  if (key !== null) {
-    candidates.forEach((candidate) => {
-      const square = candidate.earth[key];
-
+  if (located.length > 0) {
+    located.forEach(([candidate, tile]) => {
       if (
-        square === undefined ||
-        square.x >= world.width() ||
-        square.y >= world.height()
-      ) {
-        return;
-      }
-
-      const tile = world.get(square.x, square.y);
-
-      if (
+        clearOfStarts(tile) &&
         naturalWonderOn(tile, terrainFeatures) === null &&
         putOn(candidate, tile, terrainFeatures, rules)
       ) {
@@ -194,6 +212,7 @@ export const placeNaturalWonders = ({
     const sites = tiles.filter(
       (tile) =>
         fits(candidate, tile, terrainFeatures) &&
+        clearOfStarts(tile) &&
         placed.every(
           ({ tile: other }) => tile.distanceFrom(other) >= WONDER_DISTANCE
         )

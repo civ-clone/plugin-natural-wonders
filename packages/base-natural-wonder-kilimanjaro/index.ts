@@ -10,7 +10,6 @@ import Food from '@civ-clone/base-terrain-yield-food/Food';
 import Game from '@civ-clone/core-game/Game';
 import Kilimanjaro from './Kilimanjaro';
 import NaturalWonderCandidate from '@civ-clone/core-natural-wonder/Candidate';
-import earth from './earth';
 
 export { Kilimanjaro };
 
@@ -19,7 +18,7 @@ export const candidate: NaturalWonderCandidate = {
   Wonder: Kilimanjaro,
   sitsOn: [Mountains, Hills, Grassland, Plains],
   becomes: Mountains,
-  earth,
+  at: { latitude: -3.0674, longitude: 37.3556 },
 };
 
 /**

@@ -4,6 +4,7 @@ import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import TerrainFeatureRegistry from '@civ-clone/core-terrain-feature/TerrainFeatureRegistry';
 import Tile from '@civ-clone/core-world/Tile';
 import World from '@civ-clone/core-world/World';
+import { RealPlaces } from './realPlaces';
 export type Placed = {
   Wonder: typeof NaturalWonder;
   tile: Tile;
@@ -14,8 +15,11 @@ export interface PlaceOptions {
   terrainFeatures: TerrainFeatureRegistry;
   rules: RuleRegistry;
   randomNumberGenerator: () => number;
+  /** Where the world's map puts real places: `realPlaces`', unless a test gives its own. */
+  squareAt?: RealPlaces['squareAt'];
+  startSquares?: RealPlaces['startSquares'];
 }
-/** How many natural wonders a world with `land` squares of land is given, where it isn't the Earth. */
+/** How many natural wonders a world with `land` squares of land is given at random. */
 export declare const wonderCount: (land: number) => number;
 /**
  * Whether the squares of `tile`'s own kind around it stay joined to each other without it, through the squares within
@@ -42,10 +46,13 @@ export declare const putOn: (
 /**
  * Gives `world` its natural wonders from `candidates`, and says where each went.
  *
- * On one of the Earth's maps (`earthKey`), each candidate with a place on it goes there, and no other: the Earth is
- *  the real one. Elsewhere, `wonderCount` of them, chosen at random, each on a square it fits (`fits`), at random, at
- *  least `WONDER_DISTANCE` from the others. A candidate no square fits is passed over for the next. Every choice is
- *  `randomNumberGenerator`'s, so a world made from the same seed has the same wonders in the same places.
+ * Where the world's map puts real places (`squareAt`, a map of the Earth), each candidate goes to the square at its
+ *  real place, if the map has one there for it, and no other is placed: the Earth is the real one. Elsewhere,
+ *  `wonderCount` of them, chosen at random, each on a square it fits (`fits`), at random, at least `WONDER_DISTANCE`
+ *  from the others. A candidate no square fits is passed over for the next. Every choice is `randomNumberGenerator`'s,
+ *  so a world made from the same seed has the same wonders in the same places.
+ *
+ * Either way, no wonder stands on or beside a square the map fixes for a player to start on (`startSquares`).
  */
 export declare const placeNaturalWonders: ({
   world,
@@ -53,5 +60,7 @@ export declare const placeNaturalWonders: ({
   terrainFeatures,
   rules,
   randomNumberGenerator,
+  squareAt,
+  startSquares,
 }: PlaceOptions) => Placed[];
 export default placeNaturalWonders;

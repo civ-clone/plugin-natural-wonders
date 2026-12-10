@@ -10,7 +10,7 @@ import NaturalWonderDiscovery from '../Discovery';
 import Player from '@civ-clone/core-player/Player';
 import PlayerWorld from '@civ-clone/core-player-world/PlayerWorld';
 import World from '@civ-clone/core-world/World';
-import { buildWorld, island } from './lib/world';
+import { SOMEWHERE, buildWorld, island, placedAt } from './lib/world';
 import { expect } from 'chai';
 import { naturalWonderDiscoveries } from '../Discovery';
 
@@ -34,7 +34,7 @@ const setUp = async (): Promise<{
     {
       Wonder: TestSpring,
       sitsOn: [Grassland],
-      earth: { '9x7': { x: 4, y: 3 } },
+      at: SOMEWHERE,
     },
     []
   );
@@ -46,7 +46,7 @@ const setUp = async (): Promise<{
     )
   );
 
-  const world = await buildWorld(game, island(9, 7), 'earth');
+  const world = await placedAt(4, 3, () => buildWorld(game, island(9, 7)));
 
   return {
     game,
