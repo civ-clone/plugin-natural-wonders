@@ -33,7 +33,7 @@ const install = (repository, webRenderer) => {
 
     // A link would be written through, into whatever it points at. One to a release pnpm installed (web-renderer pins
     //  these plugins itself, civ-clone/web-renderer#1969) is only the link that's taken out, so the copy goes in its
-    //  place and the store is untouched; the next install puts it back. Any other link (a linked checkout) is left to
+    //  place and the store is untouched; `pnpm install --force` puts it back. Any other link (a linked checkout) is left to
     //  be dealt with by hand.
     if (
       fs.existsSync(target) &&
