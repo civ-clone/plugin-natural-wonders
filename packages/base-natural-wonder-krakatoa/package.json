@@ -1,7 +1,7 @@
 {
   "name": "@civ-clone/base-natural-wonder-krakatoa",
   "version": "0.1.0",
-  "description": "Krakatoa, a natural wonder for civ-clone: a volcanic island between Java and Sumatra. What its square gives, and where it may stand.",
+  "description": "Krakatoa, a natural wonder for civ-clone: a volcanic island between Java and Sumatra. What its tile gives, and where it may stand.",
   "main": "index.js",
   "repository": "git@github.com:civ-clone/plugin-natural-wonders.git",
   "author": "dom111 <dom111@users.noreply.github.com>",

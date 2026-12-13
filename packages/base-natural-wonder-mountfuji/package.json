@@ -1,7 +1,7 @@
 {
   "name": "@civ-clone/base-natural-wonder-mountfuji",
   "version": "0.1.0",
-  "description": "Mount Fuji, a natural wonder for civ-clone: a peak in Japan. What its square gives, and where it may stand.",
+  "description": "Mount Fuji, a natural wonder for civ-clone: a peak in Japan. What its tile gives, and where it may stand.",
   "main": "index.js",
   "repository": "git@github.com:civ-clone/plugin-natural-wonders.git",
   "author": "dom111 <dom111@users.noreply.github.com>",

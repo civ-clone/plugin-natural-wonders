@@ -10,7 +10,7 @@
     "civilization",
     "civ-clone-plugin"
   ],
-  "description": "Natural wonders for any civ-clone game, ticked in New Game's Rules section: real places such as Mount Fuji and the Great Barrier Reef, on their own squares of the Earth or at random elsewhere, which no unit can enter and a city can work for what they give.",
+  "description": "Natural wonders for any civ-clone game, ticked in New Game's Rules section: real places such as Mount Fuji and the Great Barrier Reef, on their own tiles of the Earth or at random elsewhere, which no unit can enter and a city can work for what they give.",
   "civ-clone": {
     "addOn": {
       "id": "natural-wonders"
