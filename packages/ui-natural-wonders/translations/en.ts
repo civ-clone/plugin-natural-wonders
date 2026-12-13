@@ -1,4 +1,5 @@
 import i18next from 'i18next';
+import yieldMark from '@civ-clone/ui-protocol/yieldMark';
 
 i18next.addResources('en', 'addon', {
   'natural-wonders.name': 'Natural wonders',
@@ -23,8 +24,9 @@ i18next.addResources('en', 'default', {
   'Civilopedia.section.naturalWonder': 'Natural Wonders',
   'Civilopedia.kind.naturalWonder': 'Natural Wonder',
   'Civilopedia.name.NaturalWonderDiscovery': 'Natural wonders',
-  'Civilopedia.text.NaturalWonderDiscovery':
-    'A natural wonder stands on a tile of its own, which no unit can enter and no player starts on, and which nothing can be built on. A city can work it, for its terrain’s yields and the wonder’s own. You discover one the first time you see its tile: from one of your units or cities, or on a map another player shares with you. The first time you are the first in the world to discover one, every one of your cities, now and to come, has one more happy citizen, for good. Each wonder you are first to discover after that brings 250 gold, and each one someone else found before you brings 100.',
+  'Civilopedia.text.NaturalWonderDiscovery': `A natural wonder stands on a tile of its own, which no unit can enter and no player starts on, and which nothing can be built on. A city can work it, for its terrain’s yields and the wonder’s own. You discover one the first time you see its tile: from one of your units or cities, or on a map another player shares with you. The first time you are the first in the world to discover one, every one of your cities, now and to come, has one more happy citizen, for good. Each wonder you are first to discover after that brings 250 ${yieldMark(
+    'Gold'
+  )}gold, and each one someone else found before you brings 100.`,
   'Civilopedia.name.MountFuji': 'Mount Fuji',
   'Civilopedia.text.MountFuji':
     'Japan’s highest mountain, a volcano of almost perfect symmetry, has been climbed by pilgrims for centuries and painted by its artists for as long.',
@@ -47,11 +49,15 @@ i18next.addResources('en', 'default', {
   'Civilopedia.text.MountSinai':
     'A granite peak in the south of the Sinai peninsula, held to be where the law was given to Moses. It is in a game only with Religion.',
   'Civilopedia.name.MountKailash': 'Mount Kailash',
-  'Civilopedia.text.MountKailash':
-    'A peak in western Tibet, sacred to four faiths, which pilgrims walk around but none climbs. It is in a game only with Religion. A city working its tile gets 4 luxuries, besides its faith.',
+  'Civilopedia.text.MountKailash': `A peak in western Tibet, sacred to four faiths, which pilgrims walk around but none climbs. It is in a game only with Religion. A city working its tile gets 4 ${yieldMark(
+    'Luxuries'
+  )}luxuries, besides its ${yieldMark('Faith')}faith.`,
   'Civilopedia.name.SriPada': 'Sri Pada',
-  'Civilopedia.text.SriPada':
-    'A steep peak in Sri Lanka, also called Adam’s Peak, with a footprint-shaped hollow at its summit that four faiths revere. It is in a game only with Religion. A city working its tile gets 4 luxuries, besides its food and faith.',
+  'Civilopedia.text.SriPada': `A steep peak in Sri Lanka, also called Adam’s Peak, with a footprint-shaped hollow at its summit that four faiths revere. It is in a game only with Religion. A city working its tile gets 4 ${yieldMark(
+    'Luxuries'
+  )}luxuries, besides its ${yieldMark('Food')}food and ${yieldMark(
+    'Faith'
+  )}faith.`,
 });
 
 // What a player is told when they discover one, naming what it brought.
@@ -60,9 +66,11 @@ i18next.addResources('en', 'notification', {
   'NaturalWonder.discovered.happiness.body':
     'We are the first in the world to discover $t(Civilopedia.name.{{wonder}}, { "defaultValue": "{{wonder}}", "ns": "default" }). Word of it lifts our people’s spirits: every one of our cities has one more happy citizen, for good.',
   'NaturalWonder.discovered.first.title': 'A natural wonder',
-  'NaturalWonder.discovered.first.body':
-    'We are the first in the world to discover $t(Civilopedia.name.{{wonder}}, { "defaultValue": "{{wonder}}", "ns": "default" }). Travellers pay to see it: {{gold, number}} gold for our treasury.',
+  'NaturalWonder.discovered.first.body': `We are the first in the world to discover $t(Civilopedia.name.{{wonder}}, { "defaultValue": "{{wonder}}", "ns": "default" }). Travellers pay to see it: {{gold, number}} ${yieldMark(
+    'Gold'
+  )}gold for our treasury.`,
   'NaturalWonder.discovered.later.title': 'A natural wonder',
-  'NaturalWonder.discovered.later.body':
-    'We have discovered $t(Civilopedia.name.{{wonder}}, { "defaultValue": "{{wonder}}", "ns": "default" }), which others found before us. Travellers pay to see it: {{gold, number}} gold for our treasury.',
+  'NaturalWonder.discovered.later.body': `We have discovered $t(Civilopedia.name.{{wonder}}, { "defaultValue": "{{wonder}}", "ns": "default" }), which others found before us. Travellers pay to see it: {{gold, number}} ${yieldMark(
+    'Gold'
+  )}gold for our treasury.`,
 });
