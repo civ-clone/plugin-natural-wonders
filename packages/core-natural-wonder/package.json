@@ -10,7 +10,7 @@
     "civilization",
     "civ-clone-plugin"
   ],
-  "description": "Natural wonders for civ-clone: the base class, the candidates a world draws from, their placement once its land is made, and what keeps their squares as they are. No wonders of its own: a package each brings those.",
+  "description": "Natural wonders for civ-clone: the base class, the candidates a world draws from, their placement once its land is made, and what keeps their tiles as they are. No wonders of its own: a package each brings those.",
   "peerDependencies": {
     "@civ-clone/base-civilization-barbarian": "^0.1.1",
     "@civ-clone/base-global-warming": "^0.1.0",

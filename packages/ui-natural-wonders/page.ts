@@ -86,10 +86,10 @@ const art: { [pack: string]: { [name: string]: string } } = {
 
 /**
  * Natural wonders' page part, started in a game that has them:
- *  - on the 3D map, each is drawn filling its square, as a peak, a volcano, a rock, a geyser or a reef, or as the
+ *  - on the 3D map, each is drawn filling its tile, as a peak, a volcano, a rock, a geyser or a reef, or as the
  *    realistic set's model of it;
  *  - on each of the pixel-art packs' 2D maps, square, hexagonal and isometric, each has its own picture. Civilization's
- *    and Civilization II's imported sets draw nothing for them, and the square's terrain shows as it is.
+ *    and Civilization II's imported sets draw nothing for them, and the tile's terrain shows as it is.
  * Everything is registered through `scope`, so it goes when the game is left.
  */
 export default (scope: GameScope): void => {
@@ -102,7 +102,7 @@ export default (scope: GameScope): void => {
       pack === 'civ1-pixelart' ? 'natural-wonders' : `natural-wonders-${pack}`,
       {
         packs: [pack],
-        // Drawn over the square's terrain as the pack's specials are, by the same names (`terrain/<special>`, the
+        // Drawn over the tile's terrain as the pack's specials are, by the same names (`terrain/<special>`, the
         //  packs' `special` family).
         sprites: Object.fromEntries(
           Object.entries(images).map(([name, image]) => [
