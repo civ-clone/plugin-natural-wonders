@@ -36,6 +36,7 @@
     "@civ-clone/base-terrain-yield-trade": "^0.1.0",
     "@civ-clone/base-yield-faith": "^0.1.0",
     "@civ-clone/civ1-earth-generator": "github:civ-clone/civ1-earth-generator#d85579c06d0779a2eb5ccae2ae0c7a7c4d76fb20",
+    "@civ-clone/civ1-tileset-pixelart": "github:civ-clone/civ1-tileset-pixelart#ae89f44aa25792e3230d65e7a27e6c944412a480",
     "@civ-clone/civ2-earth-generator": "github:civ-clone/civ2-earth-generator#ac09a348d9e8ee8bfcd3989a4007b531740f582d",
     "@civ-clone/core-city": "^0.1.27",
     "@civ-clone/core-civilization": "^0.1.0",
