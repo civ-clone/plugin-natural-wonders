@@ -16,6 +16,10 @@ import { isEarthGeneratorId } from '@civ-clone/civ1-earth-generator/EarthMap';
  *  (civ1-world's `pick-start-tile`): every civilization's registered start on the map, then those by place. A start of
  *  the kind that knows only the square map's is that map's alone. Any other world, Civilization II's Earth included,
  *  has none here.
+ *
+ * The starts by place are searched for on the world's land, so they're worked out when the wonders are placed, at
+ *  `Shaped`, and `EarthStartTileRegistry` keeps them for the world from then on. A `Shaped` rule registered after the
+ *  add-on's that changed the land would leave them as they were before it. None does.
  */
 export const earthStartSquares = (
   world: World,

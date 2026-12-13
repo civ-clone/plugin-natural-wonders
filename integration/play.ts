@@ -20,7 +20,7 @@ import SimpleAIClient from '@civ-clone/simple-ai-client/SimpleAIClient';
 import pluginSets from 'web-renderer/src/js/pluginSets';
 import { pluginsFrom } from '@civ-clone/ui-worker-client/Plugins';
 import { typeNameOf } from '@civ-clone/core-data-object/DataObject';
-import { findEarthMap } from '@civ-clone/civ2-earth-generator';
+import { findEarthMap, startTileOn } from '@civ-clone/civ2-earth-generator';
 import { instance as earthStartTiles } from '@civ-clone/civ1-earth-generator/EarthStartTileRegistry';
 import { earthStartTiles as worldCivilizationsStarts } from '@civ-clone/civ1-world-civilizations/EarthStartTiles';
 import { naturalWonderDiscoveries } from '@civ-clone/core-natural-wonder/Discovery';
@@ -652,14 +652,32 @@ new Game(
                 ? null
                 : { civilization: Civilization.name, ...start };
             }),
+            // Civilization II's: the map's own, and then, for each civilization the game can seat, its start there,
+            //  by place where the map has none of its own.
             ...(world.topologyId() === 'staggered-iso' && civ2Map !== null
-              ? civ2Map.startTiles.map(([Tribe, start]: [any, any]) => ({
-                  civilization: Tribe.name,
-                  x: start.x,
-                  y: start.y,
-                }))
+              ? [
+                  ...civ2Map.startTiles.map(([Tribe, start]: [any, any]) => ({
+                    civilization: Tribe.name,
+                    x: start.x,
+                    y: start.y,
+                  })),
+                  ...(defaultGame.civilizations.entries() as any[]).map(
+                    (Civilization) => {
+                      const start = startTileOn(civ2Map, Civilization);
+
+                      return start === null
+                        ? null
+                        : { civilization: Civilization.name, ...start };
+                    }
+                  ),
+                ]
               : []),
           ].filter((start) => start !== null),
+          // The start tiles the game's rules answer (`EarthStartSquares`, from each set's Earth's package), which the
+          //  wonders were kept off and away from: none without the right package.
+          startSquares: realPlaces
+            .startSquares(defaultGame.rules, world)
+            .map((tile: any) => ({ x: tile.x(), y: tile.y() })),
           wonders: wonderSquares(),
           // Each wonder's real place on the map (core-world-generator's `EarthLocation` rules), and how many steps
           //  its square is from it.

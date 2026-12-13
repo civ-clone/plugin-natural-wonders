@@ -155,6 +155,9 @@ const shuffled = <T>(items: T[], randomNumberGenerator: () => number): T[] => {
  *  (`places.nearest`) that suits it: of its kind, land, or the sea beside the land for one on water (or the open sea,
  *  where there's no coast that near), with no wonder on it, not cutting its land or sea in two
  *  (`keepsNeighboursJoined`). One with no such square is left out, and no other is placed: the Earth is the real one.
+ *  The real place decides, so what `fits` asks of a tile at random isn't asked here: the tile's terrain (`sitsOn`;
+ *  a wonder that `becomes` a terrain is given it), the rows at the poles (`POLE_ROWS`; no real place is near one),
+ *  or, for a wonder on land, a coast.
  *  Elsewhere, `wonderCount` of them, chosen at random, each on a square it fits (`fits`), at random, at least
  *  `WONDER_DISTANCE` from the others. A candidate no square fits is passed over for the next. Every choice is
  *  `randomNumberGenerator`'s, so a world made from the same seed has the same wonders in the same places.
