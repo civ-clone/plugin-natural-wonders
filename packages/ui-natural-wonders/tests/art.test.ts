@@ -35,6 +35,35 @@ const root = path.join(__dirname, '..'),
   ].map(({ name }) => name.toLowerCase()),
   page = fs.readFileSync(path.join(root, 'page.ts'), 'utf8');
 
+type Descriptor = {
+  id: string;
+  grid: string;
+  tile: { width: number; height: number };
+  families: { special?: { sprite: string } };
+};
+
+// The pixel-art packs as the renderer has them: each pack's descriptor in civ1-tileset-pixelart, which the renderer
+//  registers by the descriptor's id. A pack id misspelt in both `tools/frames.js` and `page.ts` isn't one of these.
+const pixelArt = path.dirname(
+    require.resolve('@civ-clone/civ1-tileset-pixelart/package.json')
+  ),
+  descriptors: Descriptor[] = fs
+    .readdirSync(pixelArt)
+    .filter((entry) =>
+      fs.existsSync(path.join(pixelArt, entry, 'tileset.json'))
+    )
+    .map((entry) =>
+      JSON.parse(
+        fs.readFileSync(path.join(pixelArt, entry, 'tileset.json'), 'utf8')
+      )
+    ),
+  // The grids each frame's shape is drawn for.
+  gridsOf: { [shape: string]: (grid: string) => boolean } = {
+    square: (grid) => grid === 'square',
+    hexagon: (grid) => grid.startsWith('hex-'),
+    diamond: (grid) => grid === 'staggered-iso',
+  };
+
 // A PNG's width and height, from its header.
 const sizeOf = (file: string): [number, number] => {
   const png = fs.readFileSync(file);
@@ -69,7 +98,31 @@ const drawnIn = (file: string): boolean[][] => {
 };
 
 describe('the wonders’ map art', (): void => {
+  it('is drawn for every pixel-art pack, by the ids the packs have', (): void => {
+    expect(descriptors.length).to.be.greaterThan(0);
+    expect(Object.keys(frames).sort()).to.deep.equal(
+      descriptors.map(({ id }) => id).sort()
+    );
+  });
+
   Object.entries(frames).forEach(([pack, { dir, width, height }]) => {
+    it(`draws for ${pack} in its tile, of its grid, by the names its specials are drawn by`, (): void => {
+      const descriptor = descriptors.find(({ id }) => id === pack);
+
+      expect(descriptor, pack).to.not.equal(undefined);
+      expect(descriptor!.tile).to.deep.equal({ width, height });
+      expect(
+        gridsOf[frames[pack].shape](descriptor!.grid),
+        descriptor!.grid
+      ).to.equal(true);
+
+      // `page.ts` names each sprite as the pack names a special's: `terrain/<special>`.
+      const sprite = descriptor!.families.special?.sprite;
+
+      expect(sprite).to.be.a('string');
+      expect(page).to.contain(`\`${sprite!.replace('{special}', '${name}')}\``);
+    });
+
     it(`has a picture of each wonder for ${pack}, ${width} by ${height}`, (): void => {
       wonders.forEach((wonder) => {
         const file = path.join(root, 'art', dir, `${wonder}.png`);
