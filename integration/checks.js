@@ -80,13 +80,17 @@ const EARTHS = [
   };
 });
 
-// A wonder on a map of the Earth (`play.ts`'s `map`) that's on, or beside, the start of a civilization the game can
-//  seat, or `['no starts']` where it can seat none of those the map has.
+// The starts on a map of the Earth (`play.ts`'s `map`) of the civilizations the game can seat.
+const seatableStarts = (map) =>
+  map.starts.filter(({ civilization }) =>
+    map.civilizations.includes(civilization)
+  );
+
+// A wonder on a map of the Earth that's on, or beside, the start of a civilization the game can seat or a start tile
+//  the rules answer, or `['no starts']` where it can seat none of those the map has.
 const besideStarts = (map) => {
   const topology = createTopology(map.topology, map.width, map.height),
-    starts = map.starts.filter(({ civilization }) =>
-      map.civilizations.includes(civilization)
-    );
+    starts = seatableStarts(map);
 
   if (starts.length === 0) {
     return ['no starts'];
@@ -94,10 +98,25 @@ const besideStarts = (map) => {
 
   return map.wonders
     .filter(({ x, y }) =>
-      starts.some((start) => topology.distance(start.x, start.y, x, y) < 2)
+      [...starts, ...map.startSquares].some(
+        (start) => topology.distance(start.x, start.y, x, y) < 2
+      )
     )
     .map(({ wonder }) => wonder);
 };
+
+// The starts of civilizations the game can seat on a map of the Earth that the rules don't answer as start tiles
+//  (`EarthStartSquares`), or `['none answered']` where they answer none: so with a set's Earth package not loaded,
+//  a wonder beside a start isn't left to chance.
+const unansweredStarts = (map) =>
+  map.startSquares.length === 0
+    ? ['none answered']
+    : seatableStarts(map)
+        .filter(
+          ({ x, y }) =>
+            !map.startSquares.some((square) => square.x === x && square.y === y)
+        )
+        .map(({ civilization, x, y }) => `${civilization} ${x},${y}`);
 
 // What's wrong with the notices of discoveries a game's page was sent: they're those of one player's discoveries, as
 //  the rules told of them, each once, with the bonus it brought (none for a discovery that brought nothing). The
@@ -599,7 +618,14 @@ module.exports = (play, directory, packagesCheck) => {
       [],
     ],
     [
-      // The Earth's start squares come from each set's Earth (`natural-wonders-civ1-earth`, `natural-wonders-civ2-earth`).
+      // The Earth's start tiles come from each set's Earth (`natural-wonders-civ1-earth`, `natural-wonders-civ2-earth`).
+      'with Religion too, on every map of the Earth, the rules answer every start the game can seat',
+      earthMaps
+        .map(([key, map]) => [key, unansweredStarts(map)])
+        .filter(([, unanswered]) => unanswered.length > 0),
+      [],
+    ],
+    [
       'with Religion too, on every map of the Earth, wonders are placed, none on or beside a start',
       earthMaps
         .map(([key, map]) => [key, map.wonders.length, besideStarts(map)])
