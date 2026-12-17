@@ -211,4 +211,14 @@ describe('the wonders’ map art', (): void => {
       });
     })
   );
+
+  it('draws Civilization’s wonders of the sea with the sea round them, not a tile of land', (): void =>
+    ['krakatoa', 'greatbarrierreef'].forEach((wonder) => {
+      const drawn = drawnIn(path.join(root, 'art', 'civ1', `${wonder}.png`));
+
+      expect(
+        [drawn[0][0], drawn[0][15], drawn[15][0], drawn[15][15], drawn[8][0]],
+        wonder
+      ).to.deep.equal([false, false, false, false, false]);
+    }));
 });

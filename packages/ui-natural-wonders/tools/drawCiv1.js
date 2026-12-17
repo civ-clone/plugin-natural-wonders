@@ -54,7 +54,6 @@ const peaks = [
   'mountkailash',
   'mountsinai',
   'kilimanjaro',
-  'krakatoa',
   'sripada',
 ];
 const won = (name, rows) =>
@@ -126,10 +125,10 @@ won('krakatoa', [
   '...fddOnnOnnn...',
   '..ffddnOnOnnnn..',
   '..fdddnOnnOnnn..',
-  '.ffdddnnOnOnnnn.',
-  'MllMddnnOOnnooom',
-  'wMllMMllMMooomww',
-  '..wwwwcwwwwcww..',
+  '.zfdddnnOnOnnnz.',
+  'czlzddnnOOnnzlzc',
+  '.czzllzzllzzzzc.',
+  '...cccwcccwcc...',
 ]);
 won('sripada', [
   '................',
