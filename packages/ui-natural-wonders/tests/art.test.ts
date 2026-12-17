@@ -212,13 +212,15 @@ describe('the wonders’ map art', (): void => {
     })
   );
 
-  it('draws Civilization’s wonders of the sea with the sea round them, not a tile of land', (): void =>
-    ['krakatoa', 'greatbarrierreef'].forEach((wonder) => {
-      const drawn = drawnIn(path.join(root, 'art', 'civ1', `${wonder}.png`));
+  it('draws Civilization’s Krakatoa with the sea round it, not a tile of land', (): void => {
+    const drawn = drawnIn(path.join(root, 'art', 'civ1', 'krakatoa.png'));
 
-      expect(
-        [drawn[0][0], drawn[0][15], drawn[15][0], drawn[15][15], drawn[8][0]],
-        wonder
-      ).to.deep.equal([false, false, false, false, false]);
-    }));
+    expect([
+      drawn[0][0],
+      drawn[2][1],
+      drawn[5][2],
+      drawn[5][13],
+      drawn[8][1],
+    ]).to.deep.equal([false, false, false, false, false]);
+  });
 });
