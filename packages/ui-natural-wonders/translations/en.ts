@@ -1,3 +1,8 @@
+import {
+  FIRST_FINDER_GOLD,
+  FIRST_FINDER_HAPPINESS,
+  LATER_FINDER_GOLD,
+} from '@civ-clone/natural-wonders/numbers';
 import i18next from 'i18next';
 import yieldMark from '@civ-clone/ui-protocol/yieldMark';
 
@@ -21,12 +26,15 @@ i18next.addResources('en', 'world', {
 });
 
 i18next.addResources('en', 'default', {
+  // The happy citizens a first discovery brings each city, by how many: in the Civilopedia's text and the notice.
+  'NaturalWonder.happyCitizens_one': 'one more happy citizen',
+  'NaturalWonder.happyCitizens_other': '{{count, number}} more happy citizens',
   'Civilopedia.section.naturalWonder': 'Natural Wonders',
   'Civilopedia.kind.naturalWonder': 'Natural Wonder',
   'Civilopedia.name.NaturalWonderDiscovery': 'Natural wonders',
-  'Civilopedia.text.NaturalWonderDiscovery': `A natural wonder stands on a tile of its own, which no unit can enter and no player starts on, and which nothing can be built on. A city can work it, for its terrain’s yields and the wonder’s own. You discover one the first time you see its tile: from one of your units or cities, or on a map another player shares with you. The first time you are the first in the world to discover one, every one of your cities, now and to come, has one more happy citizen, for good. Each wonder you are first to discover after that brings 250 ${yieldMark(
+  'Civilopedia.text.NaturalWonderDiscovery': `A natural wonder stands on a tile of its own, which no unit can enter and no player starts on, and which nothing can be built on. A city can work it, for its terrain’s yields and the wonder’s own. You discover one the first time you see its tile: from one of your units or cities, or on a map another player shares with you. The first time you are the first in the world to discover one, every one of your cities, now and to come, has $t(NaturalWonder.happyCitizens, { "count": ${FIRST_FINDER_HAPPINESS} }), for good. Each wonder you are first to discover after that brings ${FIRST_FINDER_GOLD} ${yieldMark(
     'Gold'
-  )}gold, and each one someone else found before you brings 100.`,
+  )}gold, and each one someone else found before you brings ${LATER_FINDER_GOLD}.`,
   'Civilopedia.name.MountFuji': 'Mount Fuji',
   'Civilopedia.text.MountFuji':
     'Japan’s highest mountain, a volcano of almost perfect symmetry, has been climbed by pilgrims for centuries and painted by its artists for as long.',
@@ -64,7 +72,7 @@ i18next.addResources('en', 'default', {
 i18next.addResources('en', 'notification', {
   'NaturalWonder.discovered.happiness.title': 'A natural wonder',
   'NaturalWonder.discovered.happiness.body':
-    'We are the first in the world to discover $t(Civilopedia.name.{{wonder}}, { "defaultValue": "{{wonder}}", "ns": "default" }). Word of it lifts our people’s spirits: every one of our cities has one more happy citizen, for good.',
+    'We are the first in the world to discover $t(Civilopedia.name.{{wonder}}, { "defaultValue": "{{wonder}}", "ns": "default" }). Word of it lifts our people’s spirits: every one of our cities has $t(NaturalWonder.happyCitizens, { "count": {{happiness}}, "ns": "default" }), for good.',
   'NaturalWonder.discovered.first.title': 'A natural wonder',
   'NaturalWonder.discovered.first.body': `We are the first in the world to discover $t(Civilopedia.name.{{wonder}}, { "defaultValue": "{{wonder}}", "ns": "default" }). Travellers pay to see it: {{gold, number}} ${yieldMark(
     'Gold'
