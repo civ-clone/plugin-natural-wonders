@@ -171,4 +171,56 @@ describe('the wonders’ map art', (): void => {
       );
     });
   });
+
+  // The imported sets, whose descriptors are the renderer's: their tiles, and the names of their specials.
+  (
+    [
+      ['civ1', 'square', 16, 16],
+      ['civ2', 'diamond', 64, 32],
+    ] as const
+  ).forEach(([set, shape, width, height]) =>
+    it(`has a picture of each wonder for ${set}'s imported set, in its tile and nowhere outside it`, (): void => {
+      const listed = page.match(new RegExp(`\\b${set}: \\{([^}]*)\\}`))?.[1],
+        images = Object.fromEntries(
+          [...(listed ?? '').matchAll(/(\w+): (\w+),/g)].map(
+            ([, name, image]) => [name, image]
+          )
+        );
+
+      expect(Object.keys(images).sort()).to.deep.equal([...wonders].sort());
+
+      wonders.forEach((wonder) => {
+        const file = path.join(root, 'art', set, `${wonder}.png`),
+          places = drawnIn(file).flatMap((row, y) =>
+            row.flatMap((drawn, x): [number, number][] =>
+              drawn ? [[x, y]] : []
+            )
+          );
+
+        expect(sizeOf(file), file).to.deep.equal([width, height]);
+        expect(places, wonder).to.not.deep.equal([]);
+        expect(
+          places.filter(
+            ([x, y]) => !inside({ dir: set, shape, width, height }, x, y)
+          ),
+          wonder
+        ).to.deep.equal([]);
+        expect(page).to.contain(
+          `import ${images[wonder]} from './art/${set}/${wonder}.png';`
+        );
+      });
+    })
+  );
+
+  it('draws Civilization’s Krakatoa with the sea round it, not a tile of land', (): void => {
+    const drawn = drawnIn(path.join(root, 'art', 'civ1', 'krakatoa.png'));
+
+    expect([
+      drawn[0][0],
+      drawn[2][1],
+      drawn[5][2],
+      drawn[5][13],
+      drawn[8][1],
+    ]).to.deep.equal([false, false, false, false, false]);
+  });
 });
