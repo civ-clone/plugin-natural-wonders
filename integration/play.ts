@@ -22,7 +22,7 @@ import { pluginsFrom } from '@civ-clone/ui-worker-client/Plugins';
 import { typeNameOf } from '@civ-clone/core-data-object/DataObject';
 import { findEarthMap, startTileOn } from '@civ-clone/civ2-earth-generator';
 import { instance as earthStartTiles } from '@civ-clone/civ1-earth-generator/EarthStartTileRegistry';
-import { earthStartTiles as worldCivilizationsStarts } from '@civ-clone/civ1-world-civilizations/EarthStartTiles';
+import { earthStartTiles as worldCivilizationsStarts } from '@civ-clone/civilizations-civ1/EarthStartTiles';
 import { naturalWonderDiscoveries } from '@civ-clone/core-natural-wonder/Discovery';
 import { candidatesOf } from '@civ-clone/core-natural-wonder/Candidates';
 import realPlaces from '@civ-clone/core-natural-wonder/lib/realPlaces';
@@ -631,7 +631,7 @@ new Game(
           civilizations: (defaultGame.civilizations.entries() as any[]).map(
             (Civilization) => Civilization.name
           ),
-          // Every start the Earth has, whoever's: Civilization's and the world's civilizations', or Civilization II's.
+          // Every start the Earth has, whoever's: Civilization's and the Civilizations add-on's, or Civilization II's.
           starts: [
             ...earthStartTiles.entries().map((start: any) => {
               const tile = start.startTileForMapOrNull(world);
@@ -644,7 +644,7 @@ new Game(
                     y: tile.y(),
                   };
             }),
-            // The world's civilizations' too, which only some sets play with.
+            // The Civilizations add-on's too, which only some games play with.
             ...worldCivilizationsStarts.map(([Civilization, starts]) => {
               const start = starts[earthMapKey()];
 
