@@ -63,8 +63,17 @@ per wonder for each pixel-art pack (square, hexagonal and isometric), drawn by
 
 ## Building and testing
 
+pnpm waits a day before installing a new release, except our own packages (`@civ-clone`), which are often only
+minutes old. The workspace file that says so is gitignored, so write it first, as CI does:
+
 ```bash
-pnpm install --ignore-scripts --config.minimum-release-age=0
+cat > pnpm-workspace.yaml <<'YAML'
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+minimumReleaseAgeExclude:
+  - '@civ-clone/*'
+YAML
+pnpm install --ignore-scripts
 npm run build
 npm test
 ```
