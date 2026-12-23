@@ -39,11 +39,12 @@ jobs:
         with:
           repository: civ-clone/web-renderer
           path: web-renderer
-      # A known commit of plugin-religion, so its changes can't break this one's checks unseen.
+      # A known commit of plugin-religion, so its changes can't break this one's checks unseen: the one web-renderer
+      #  installs, which the add-ons web-renderer pins (Culture's religion package) build against.
       - uses: actions/checkout@v4
         with:
           repository: civ-clone/plugin-religion
-          ref: 7bf266da15db957a24fb167749bb999729e096fb
+          ref: 5256a5fa0c2db9ced3ac400800d13e8bfe648844
           path: plugin-religion
       - uses: pnpm/action-setup@v4
         with:

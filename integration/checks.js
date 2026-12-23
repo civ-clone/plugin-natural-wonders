@@ -404,8 +404,13 @@ module.exports = (play, directory, packagesCheck) => {
     ['unticked, a game has nothing of it', plain.present, NOTHING],
     [
       'and saves nothing of it',
-      [plain.addOns, plain.inManifest, plain.saved],
-      [null, null, []],
+      // Other add-ons on by default (Civilizations) may be named: only this one mustn't be.
+      [
+        (plain.addOns ?? []).includes('natural-wonders'),
+        plain.inManifest,
+        plain.saved,
+      ],
+      [false, null, []],
     ],
     [
       'ticked alone, its six wonders are in the game, and not Religion’s',
