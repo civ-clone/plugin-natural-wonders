@@ -32,7 +32,7 @@ i18next.addResources('en', 'default', {
     'Japan’s highest mountain, a volcano of almost perfect symmetry, has been climbed by pilgrims for centuries and painted by its artists for as long.',
   'Civilopedia.name.GreatBarrierReef': 'Great Barrier Reef',
   'Civilopedia.text.GreatBarrierReef':
-    'The largest coral reef system in the world stretches along the north-east coast of Australia: thousands of reefs and islands, teeming with life. It stands on an ocean tile beside the coast.',
+    'The largest coral reef system in the world stretches along the north-east coast of Australia: thousands of reefs and islands, teeming with life. It stands on a sea tile beside the land.',
   'Civilopedia.name.OldFaithful': 'Old Faithful',
   'Civilopedia.text.OldFaithful':
     'A geyser in Yellowstone, in the west of North America, named for how regularly it throws its column of boiling water high into the air.',
@@ -41,7 +41,7 @@ i18next.addResources('en', 'default', {
     'A great monolith of red sandstone rising from the plains of central Australia, sacred to the Aṉangu, the people of its land.',
   'Civilopedia.name.Krakatoa': 'Krakatoa',
   'Civilopedia.text.Krakatoa':
-    'A volcanic island in the strait between Java and Sumatra, whose eruption in 1883 was heard thousands of kilometres away. It stands on an ocean tile beside the coast.',
+    'A volcanic island in the strait between Java and Sumatra, whose eruption in 1883 was heard thousands of kilometres away. It stands on a sea tile beside the land.',
   'Civilopedia.name.Kilimanjaro': 'Kilimanjaro',
   'Civilopedia.text.Kilimanjaro':
     'Africa’s highest mountain, a broad, snow-capped volcano rising alone from the plains of East Africa.',
