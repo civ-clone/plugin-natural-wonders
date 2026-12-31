@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/core-natural-wonder",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "main": "index.js",
   "repository": "git@github.com:civ-clone/plugin-natural-wonders.git",
   "author": "dom111 <dom111@users.noreply.github.com>",

@@ -177,6 +177,7 @@ describe('the wonders’ map art', (): void => {
     [
       ['civ1', 'square', 16, 16],
       ['civ2', 'diamond', 64, 32],
+      ['civ3', 'diamond', 128, 64],
     ] as const
   ).forEach(([set, shape, width, height]) =>
     it(`has a picture of each wonder for ${set}'s imported set, in its tile and nowhere outside it`, (): void => {
@@ -211,6 +212,12 @@ describe('the wonders’ map art', (): void => {
       });
     })
   );
+
+  it('names each of Civilization III’s as its set names a resource', (): void => {
+    expect(page).to.contain(
+      "pack === 'civ3' ? `resources/${name}` : `terrain/${name}`"
+    );
+  });
 
   it('draws Civilization’s Krakatoa with the sea round it, not a tile of land', (): void => {
     const drawn = drawnIn(path.join(root, 'art', 'civ1', 'krakatoa.png'));

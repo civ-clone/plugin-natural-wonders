@@ -4,7 +4,7 @@ import NaturalWonderCandidate from './Candidate';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 /** Thrown by `NaturalWonderCandidates.register` for a candidate it refuses, adding nothing. */
 export declare class NaturalWonderCandidateError extends TypeError {}
-/** Whether `TerrainType` is land or water, or `null` for neither. */
+/** Whether `TerrainType` is land or water, or is all land or all water (`Land`, `Water`), or `null` for neither. */
 export declare const domainOf: (
   TerrainType: typeof Terrain
 ) => 'land' | 'water' | null;

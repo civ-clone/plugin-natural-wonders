@@ -16,10 +16,11 @@ const Types_1 = require("@civ-clone/core-terrain/Types");
 class NaturalWonderCandidateError extends TypeError {
 }
 exports.NaturalWonderCandidateError = NaturalWonderCandidateError;
-/** Whether `TerrainType` is land or water, or `null` for neither. */
-const domainOf = (TerrainType) => TerrainType.prototype instanceof Types_1.Land
+/** Whether `TerrainType` is land or water, or is all land or all water (`Land`, `Water`), or `null` for neither. */
+const domainOf = (TerrainType) => TerrainType.prototype instanceof Types_1.Land || TerrainType === Types_1.Land
     ? 'land'
-    : TerrainType.prototype instanceof Types_1.Water
+    : TerrainType.prototype instanceof Types_1.Water ||
+        TerrainType === Types_1.Water
         ? 'water'
         : null;
 exports.domainOf = domainOf;

@@ -53,7 +53,9 @@ const fbm = (x, y, s = 0) =>
   smooth(x * 2.1, y * 2.1, s + 7) * 0.3 +
   smooth(x * 4.3, y * 4.3, s + 13) * 0.15;
 class Art {
-  constructor(w, h) {
+  // `blended`: a tone between two of a ramp's colours is one between them, rather than the nearer.
+  constructor(w, h, blended = false) {
+    this.blended = blended;
     this.w = w;
     this.h = h;
     this.g = Array.from({ length: h }, () => Array(w).fill(null));
@@ -68,6 +70,14 @@ class Art {
   tone(name, t, x, y, grain = 0.12) {
     const r = R[name];
     t += (hash(x, y, 3) - 0.5) * grain * 2;
+    if (this.blended) {
+      const at = Math.max(0, Math.min(r.length - 1, t * r.length - 0.5)),
+        low = Math.floor(at),
+        high = Math.min(r.length - 1, low + 1);
+      return r[low].map((c, k) =>
+        Math.round(c + (r[high][k] - c) * (at - low))
+      );
+    }
     return r[Math.max(0, Math.min(r.length - 1, Math.floor(t * r.length)))];
   }
   poly(pts, name, shade, grain) {
