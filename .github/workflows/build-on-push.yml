@@ -53,7 +53,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: civ-clone/plugin-religion
-          ref: 5256a5fa0c2db9ced3ac400800d13e8bfe648844
+          ref: d33777aa9e64fd5fe025c23ce5dae46984f14de7
           path: plugin-religion
       - uses: pnpm/action-setup@v4
         with:
