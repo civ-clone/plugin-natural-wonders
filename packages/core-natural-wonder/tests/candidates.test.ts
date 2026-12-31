@@ -3,6 +3,7 @@ import {
   NaturalWonderCandidates,
 } from '../Candidates';
 import Grassland from '@civ-clone/base-terrain-grassland/Grassland';
+import { Land, Water } from '@civ-clone/core-terrain/Types';
 import Mountains from '@civ-clone/base-terrain-mountains/Mountains';
 import NaturalWonder from '../NaturalWonder';
 import Ocean from '@civ-clone/base-terrain-ocean/Ocean';
@@ -37,6 +38,26 @@ describe('NaturalWonderCandidates', (): void => {
       TestReef,
     ]);
     expect(candidates.get(TestReef)?.coast).true;
+  });
+
+  it('takes one that sits on any land, or any water', (): void => {
+    const candidates = new NaturalWonderCandidates(),
+      at = { latitude: 0, longitude: 0 };
+
+    candidates.register(
+      { Wonder: TestRock, sitsOn: [Land], becomes: Mountains, at },
+      { Wonder: TestReef, sitsOn: [Water], at }
+    );
+
+    expect(candidates.entries().length).eql(2);
+    expect(() =>
+      new NaturalWonderCandidates().register({
+        Wonder: TestReef,
+        sitsOn: [Water],
+        becomes: Mountains,
+        at,
+      })
+    ).throw(NaturalWonderCandidateError);
   });
 
   (

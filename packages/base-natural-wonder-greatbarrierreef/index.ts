@@ -2,20 +2,21 @@ import {
   WonderYields,
   registerNaturalWonder,
 } from '@civ-clone/core-natural-wonder/register';
-import Ocean from '@civ-clone/base-terrain-ocean/Ocean';
 import Food from '@civ-clone/base-terrain-yield-food/Food';
 import Production from '@civ-clone/base-terrain-yield-production/Production';
 import Trade from '@civ-clone/base-terrain-yield-trade/Trade';
 import Game from '@civ-clone/core-game/Game';
 import GreatBarrierReef from './GreatBarrierReef';
 import NaturalWonderCandidate from '@civ-clone/core-natural-wonder/Candidate';
+import { Water } from '@civ-clone/core-terrain/Types';
 
 export { GreatBarrierReef };
 
 /** Where the Great Barrier Reef may stand: a reef off Queensland. */
 export const candidate: NaturalWonderCandidate = {
   Wonder: GreatBarrierReef,
-  sitsOn: [Ocean],
+  // Whatever the rules call the sea beside the land.
+  sitsOn: [Water],
   coast: true,
   at: { latitude: -18.2871, longitude: 147.6992 },
 };

@@ -58,8 +58,8 @@ The engine packages it builds on are peer dependencies, so a game has one copy o
 
 `ui-natural-wonders` is compiled by web-renderer's build, as `ui-religion` is, so it isn't built here. Its sprites are one
 per wonder for each pixel-art pack (square, hexagonal and isometric), drawn by
-`packages/ui-natural-wonders/tools/drawWonders.js`, and for Civilization's and Civilization II's imported sets, drawn by
-`drawCiv1.js` and `drawCiv2.js` there; run them to redraw `art/`.
+`packages/ui-natural-wonders/tools/drawWonders.js`, and for Civilization's, Civilization II's and Civilization III's imported
+sets, drawn by `drawCiv1.js` and `drawCiv2.js` there; run them to redraw `art/`.
 
 ## Building and testing
 

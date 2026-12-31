@@ -2,18 +2,19 @@ import {
   WonderYields,
   registerNaturalWonder,
 } from '@civ-clone/core-natural-wonder/register';
-import Ocean from '@civ-clone/base-terrain-ocean/Ocean';
 import Trade from '@civ-clone/base-terrain-yield-trade/Trade';
 import Game from '@civ-clone/core-game/Game';
 import Krakatoa from './Krakatoa';
 import NaturalWonderCandidate from '@civ-clone/core-natural-wonder/Candidate';
+import { Water } from '@civ-clone/core-terrain/Types';
 
 export { Krakatoa };
 
 /** Where Krakatoa may stand: a volcanic island between Java and Sumatra. */
 export const candidate: NaturalWonderCandidate = {
   Wonder: Krakatoa,
-  sitsOn: [Ocean],
+  // Whatever the rules call the sea beside the land.
+  sitsOn: [Water],
   coast: true,
   at: { latitude: -6.1021, longitude: 105.423 },
 };

@@ -5,14 +5,15 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.register = exports.yields = exports.candidate = exports.Krakatoa = void 0;
 const register_1 = require("@civ-clone/core-natural-wonder/register");
-const Ocean_1 = __importDefault(require("@civ-clone/base-terrain-ocean/Ocean"));
 const Trade_1 = __importDefault(require("@civ-clone/base-terrain-yield-trade/Trade"));
 const Krakatoa_1 = __importDefault(require("./Krakatoa"));
 exports.Krakatoa = Krakatoa_1.default;
+const Types_1 = require("@civ-clone/core-terrain/Types");
 /** Where Krakatoa may stand: a volcanic island between Java and Sumatra. */
 exports.candidate = {
     Wonder: Krakatoa_1.default,
-    sitsOn: [Ocean_1.default],
+    // Whatever the rules call the sea beside the land.
+    sitsOn: [Types_1.Water],
     coast: true,
     at: { latitude: -6.1021, longitude: 105.423 },
 };

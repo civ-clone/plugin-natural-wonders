@@ -7,13 +7,14 @@ import { Land, Water } from '@civ-clone/core-terrain/Types';
 /** Thrown by `NaturalWonderCandidates.register` for a candidate it refuses, adding nothing. */
 export class NaturalWonderCandidateError extends TypeError {}
 
-/** Whether `TerrainType` is land or water, or `null` for neither. */
+/** Whether `TerrainType` is land or water, or is all land or all water (`Land`, `Water`), or `null` for neither. */
 export const domainOf = (
   TerrainType: typeof Terrain
 ): 'land' | 'water' | null =>
-  TerrainType.prototype instanceof Land
+  TerrainType.prototype instanceof Land || (TerrainType as unknown) === Land
     ? 'land'
-    : TerrainType.prototype instanceof Water
+    : TerrainType.prototype instanceof Water ||
+      (TerrainType as unknown) === Water
     ? 'water'
     : null;
 
